@@ -3,7 +3,7 @@
 **Status:** DUA TRACK — **Track A (BNBA/sebaran wilayah)** `IN PROGRESS` — template, parser multi-sheet, count/scalar, dan periode tahunan sudah diimplementasikan; keputusan denominator/definisi dan target per wilayah masih terbuka. **Track B (dashboard dinamis)** `IN PROGRESS` — fondasi kategori, CRUD, dashboard, dan template sudah diimplementasikan.
 **Mode:** Implementasi bertahap; file Excel asli `Proses Bisnis Mata Sidik.xlsx` tidak diubah.
 **Tanggal dibuat:** 2026-11-12
-**Pembaruan:** 2026-11-20 — analisis format matriks desa × IKU, edge case sampai kalkulasi dashboard, template v1 review [`assets/templates/bnba/arsip/template-bnba-final.xlsx`](../assets/templates/bnba/arsip/template-bnba-final.xlsx), contoh v1 [`assets/templates/bnba/arsip/contoh-bnba-terisi.xlsx`](../assets/templates/bnba/arsip/contoh-bnba-terisi.xlsx), template v2 terpisah di `assets/templates/bnba/arsip/v2/`, template dinamis yang diterima aplikasi [`assets/templates/bnba/template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx), serta satu template final semua satuan & periode [`BNBA-Semua-Satuan.xlsx`](../assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx) (§10.14–§10.19). Tidak ada template tahunan terpisah; data tahunan memakai `periode=YYYY`. Alur upload → dashboard rasio, count/scalar, dan periode tahunan sudah diimplementasikan; format harian baru tersedia di template, belum dihitung.
+**Pembaruan:** 2026-11-22 — analisis format matriks desa × IKU, edge case sampai kalkulasi dashboard, template v1 review [`assets/templates/bnba/arsip/template-bnba-final.xlsx`](../assets/templates/bnba/arsip/template-bnba-final.xlsx), contoh v1 [`assets/templates/bnba/arsip/contoh-bnba-terisi.xlsx`](../assets/templates/bnba/arsip/contoh-bnba-terisi.xlsx), template v2 terpisah di `assets/templates/bnba/arsip/v2/`, template final 3 pola [`assets/templates/bnba/template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx) (parser belum selaras), serta template alternatif [`BNBA-Semua-Satuan.xlsx`](../assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx) (§10.14–§10.20). Tidak ada template tahunan terpisah; data tahunan memakai `periode=YYYY`. Alur upload → dashboard rasio, count/scalar, dan periode tahunan sudah diimplementasikan; format harian baru tersedia di template, belum dihitung.
 **Sumber requirement:** `Proses Bisnis Mata Sidik.xlsx`, sheet **Contoh Data**, baris 39; ekstraksi di `docs/03-contoh-data.md:61`. Pengelompokan dashboard: `docs/01-gambaran-umum.md:77-89`; label indikator: `docs/02-daftar-indikator-kinerja.md:15-31`.
 **Terkait:** `README.md:109`; `docs/rules.md:195-196, 362-368`; `docs/04-arsitektur-iku.md:54-97,169`.
 **Track:** A = BNBA & sebaran wilayah; B = pengelompokan dashboard dinamis.
@@ -729,7 +729,7 @@ Fixture harus **anonim** dan disimpan di `backend/testdata/`; jangan memakai dat
 | Template v1 review | [`assets/templates/bnba/arsip/template-bnba-final.xlsx`](../assets/templates/bnba/arsip/template-bnba-final.xlsx) — `Data` (long), `Matriks` (referensi desa × IKU), `Referensi`, `Contoh`, `Sasaran`; lihat §10.14. |
 | Contoh v1 terisi | [`assets/templates/bnba/arsip/contoh-bnba-terisi.xlsx`](../assets/templates/bnba/arsip/contoh-bnba-terisi.xlsx) — 2 desa × 12 indikator, 24 baris, angka fiktif. |
 | Template v2 terpisah | `assets/templates/bnba/arsip/v2/` — `BNBA-1-Kejadian-Bulanan`, `BNBA-2-Cakupan-Bulanan`, `BNBA-3-Tahunan`; eksplorasi UX, lihat §10.15. |
-| Template dinamis (legacy) | [`assets/templates/bnba/template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx) — IKU/indikator dinamis + scope wilayah desa/kecamatan/kabupaten; faskes adalah pengunggah; lihat §10.16. Template utama sekarang [`BNBA-Semua-Satuan.xlsx`](../assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx) (§10.18). |
+| Template final 3 pola + kategori | [`assets/templates/bnba/template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx) — 18 kolom, `TIPE_NILAI` (`RASIO`/`JUMLAH`/`NILAI`), `KATEGORI` multi-select (8 kategori), 57 indikator sheet 2; lihat §10.20. |
 | Bagaimana dengan format Puskesmas yang sudah ada? | Adapter wide lewat profil berversi; unpivot di preview; jangan simpan wide. |
 | Per desa/puskesmas/bulan/triwulan/tahun? | Simpan grain terendah; turunkan ke atas. Triwulan/tahun = jumlah num/den, bukan rata-rata persentase. |
 | Blocker terbesar | Denominator/definisi, master wilayah + mapping, agregasi count vs rasio, filter scope, dedupe/supersede. |
@@ -820,7 +820,7 @@ Catatan penting:
 
 ### 10.16 Template dinamis yang diterima aplikasi (2026-11-19)
 
-**Fakta:** template generik sudah dibuat di [`assets/templates/bnba/template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx). Ini adalah **kontrak upload yang diterima parser/classifier pilot** untuk baris rasio, dan tidak mengunci daftar indikator.
+**Fakta historis:** §10.16 menjelaskan template generik lama. Sejak 2026-11-22, file `template-bnba-dinamis.xlsx` diganti template final 18 kolom (§10.20); versi lama ada di `arsip/template-bnba-dinamis-v3.xlsx`.
 
 | Kolom `Data` | Isi |
 | --- | --- |
@@ -866,7 +866,7 @@ Prinsip:
 - Dedupe/supersede lintas submission belum ada; mapping desa sudah tersedia (§10.19).
 - Target per desa/kecamatan belum tersedia; dashboard memakai fallback target kabupaten.
 
-**Hubungan dengan v2:** §10.15 adalah eksplorasi UX (template terpisah per pola). Setelah §10.18, parser membaca sheet `Rasio`/`Nilai`/`Data`; template utama adalah `BNBA-Semua-Satuan.xlsx`, sedangkan `template-bnba-dinamis.xlsx` tetap legacy untuk rasio.
+**Hubungan dengan v2:** §10.15 adalah eksplorasi UX (template terpisah per pola). Template final terbaru ada di §10.20; parser pilot masih memakai kontrak §10.16/§10.18 sampai diselaraskan.
 
 Generator: [`assets/templates/bnba/gen_dinamis.py`](../assets/templates/bnba/gen_dinamis.py) (memerlukan `openpyxl`; membaca `backend/data/matasidik.db`).
 
@@ -893,7 +893,7 @@ Generator: [`assets/templates/bnba/gen_dinamis.py`](../assets/templates/bnba/gen
 
 **Keputusan pemilik proyek:** tidak ada template tahunan terpisah. Data bulanan dan tahunan memakai satu file; kolom `periode` menentukan granularitas. Format harian tersedia di template, tetapi perhitungan harian belum aktif. File tahunan lama diarsipkan di `assets/templates/bnba/arsip/BNBA-Tahunan.xlsx` dan tidak dipakai.
 
-**Fakta:** template final ada di [`BNBA-Semua-Satuan.xlsx`](../assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx):
+**Fakta historis:** template final sebelumnya ada di [`BNBA-Semua-Satuan.xlsx`](../assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx); template final terbaru ada di §10.20:
 
 | Sheet | Isi |
 | --- | --- |
@@ -931,7 +931,7 @@ Aturan:
 
 **Verifikasi:** tes parser multi-sheet, klasifikasi count/scalar tanpa denominator, penolakan indikator tahunan pada periode bulanan, kalkulasi `SUM`/`LAST_VALUE`, dashboard count/scalar, dan upload template gabungan lulus. Detail perintah ada di laporan pekerjaan; `go test ./...`, `npm run check`, dan `npm run build` lulus.
 
-**Legacy:** `template-bnba-dinamis.xlsx` tetap bisa diunggah untuk rasio. Template baru adalah format utama; file tahunan terpisah tidak dipakai.
+**Legacy:** versi lama `template-bnba-dinamis-v3.xlsx` disimpan di arsip. Template final terbaru berbasis `template-upload-contoh.xlsx` ada di §10.20.
 
 ### 10.19 Mapping desa → puskesmas domisili (2026-11-20)
 
@@ -964,11 +964,88 @@ API dan UI:
 
 **Belum dikerjakan:** antarmuka edit tanggal berlaku historis, validasi tumpang tindih tanggal, dan pemetaan desa lintas kecamatan yang belum ada di master wilayah.
 
+### 10.20 Template final berbasis `template-upload-contoh.xlsx` (2026-11-22)
+
+**Keputusan:** template final memakai struktur `template-upload-contoh.xlsx` dengan tambahan `TIPE_NILAI` untuk tiga pola nilai dan `KATEGORI` untuk kategori dashboard multi-select. File aktif: [`template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx). Versi lama diarsipkan di [`arsip/template-bnba-dinamis-v3.xlsx`](../assets/templates/bnba/arsip/template-bnba-dinamis-v3.xlsx).
+
+| Sheet | Isi |
+| --- | --- |
+| `PETUNJUK` | Aturan tiga pola nilai, satuan, kategori, periode, kolom preview, dan aturan data |
+| `DATA` | 18 kolom: 17 kolom sebelumnya + `KATEGORI` |
+| `CONTOH` | Contoh `RASIO`, `JUMLAH`, `NILAI`, dan kategori multi-select |
+| `_REF_SATUAN` | 8 satuan sheet 2 + `orang` legacy, mapping tipe nilai |
+| `_REF_IKU` | 57 baris indikator sheet 2 + metadata |
+| `_REF_KATEGORI` | 8 kategori dashboard dan padanan kode |
+| `_REF_PERIODE` | Bulanan `01`–`12`, triwulan `TW1`–`TW4`, semester `S1`–`S2`, tahunan `TAHUNAN` |
+| `_REF_WILAYAH` | Kode wilayah/faskes dan nama puskesmas/kecamatan/desa |
+| `_META` | Versi template dan metadata |
+
+**Sumber indikator:** sheet `Daftar Indikator Kinerja` baris 5–61. Ada **57 baris, 54 nama unik**; duplikat 3× ibu hamil dan 2× hipertensi **dipertahankan** karena dedupe masih keputusan terbuka (`docs/rules.md` §14 #8). Kode `SRC-005`–`SRC-061` adalah kode template, bukan kode master final; kode master harus ditetapkan saat publikasi. Tidak ada lagi kode `CONTOH-*` di `_REF_IKU`.
+
+**Kategori dashboard.** Delapan kode mengikuti seed `dashboard_category` (`006_dashboard_category.sql`):
+
+| Kode | Nama | Label dashboard | `JENIS` | Sumber label sheet 2 |
+| --- | --- | --- | --- | --- |
+| `IKU` | IKU (Tujuan dan Sasaran) | Capaian Kinerja Indikator Kinerja Utama (IKU) (Indikator Tujuan dan Sasaran) | `LABEL` | `IKU` + `Indikator Sasaran` |
+| `IKK` | IKK | Capaian Kinerja Indikator Kinerja Kunci (IKK) | `LABEL` | `IKK` |
+| `SPM` | SPM | Capaian Kinerja Standar Pelayanan Minimal (SPM) | `LABEL` | 12 baris SPM dari `docs/03`; label sheet 2 kosong |
+| `RIBK` | RIBK | Capaian Kinerja Indikator Kinerja RIBK | `LABEL` | `RIBK` |
+| `PROGRAM` | Program | Capaian Kinerja Indikator Kinerja Program | `LABEL` | `Program` |
+| `KEGIATAN` | Kegiatan | Capaian Kinerja Indikator Kinerja Kegiatan | `LABEL` | `Kegiatan` |
+| `SUB_KEGIATAN` | Sub Kegiatan | Capaian Kinerja Indikator Kinerja Sub Kegiatan | `LABEL` | `Sub Kegiatan` |
+| `BIDANG_TIMKER` | Bidang/Sekretariat/Tim Kerja | Capaian Kinerja Indikator Kinerja Bidang/Sekretariat/Tim Kerja | `OWNER` | Tidak ada label eksplisit; `Bidang ...`/`Timker ...` di sheet 2 adalah PJ, bukan kategori |
+
+Aturan `KATEGORI`:
+
+- Satu sel boleh berisi satu atau beberapa kode, dipisah `;` (contoh: `IKU; IKK; RIBK`).
+- Dropdown berasal dari `_REF_KATEGORI`; validasi tidak memblokir entri multi-nilai karena Excel tidak punya multi-select native. Pengguna memilih satu kode, mengetik `;`, lalu memilih/mengetik kode berikutnya.
+- **Kosong berarti sheet 2 tidak memberi label kategori; jangan menebak.** Hanya baris 5–9 yang berlabel di sheet 2; 12 baris SPM memakai kategori `SPM` dari `docs/03`; 40 baris lain kosong.
+- `BIDANG_TIMKER` adalah dimensi pemilik data (`jenis=OWNER`). Token `Bidang ...`/`Timker ...` pada `Label Indikator` sheet 2 **tidak** dipetakan otomatis ke kategori ini; token tersebut masuk `PJ_BIDANG`/`PJ_TIMKER` (`docs/02` baris 8). Pilih `BIDANG_TIMKER` manual hanya bila indikator memang mengukur kinerja bidang/timker.
+- Kolom `KATEGORI` di template adalah **petunjuk input** (padanan `kode_kategori` opsional pada kontrak upload), bukan `indikator_category` dan bukan pengganti pemetaan label/IKU spesifik di aplikasi (`docs/rules.md` §8.1; keputusan §10.2 no. 10).
+
+Satuan sheet 2 `Proses Bisnis Mata Sidik.xlsx` (8 satuan) + legacy:
+
+| Satuan | Status | Alias dinormalisasi | `TIPE_NILAI` template | Padanan master | Field | Agregasi |
+| --- | --- | --- | --- | --- | --- | --- |
+| `(tahun)` | sheet 2 | `Tahun` | `NILAI` | `SCALAR` | `NILAI` | `LAST_VALUE` |
+| `Kasus` | sheet 2 | — | `JUMLAH` | `COUNT` | `NILAI` | `SUM` |
+| `%` | sheet 2 | `Persentase`, `(%)` | `RASIO` | `RATIO` | `NUMERATOR` + `DENOMINATOR` | `RATIO_OF_SUMS` |
+| `Poin` | sheet 2 | — | `NILAI` | `SCALAR` | `NILAI` | `LAST_VALUE` |
+| `Rasio` | sheet 2 | — | `RASIO` non-persen | `RATIO` | `NUMERATOR` + `DENOMINATOR` | `RATIO_OF_SUMS` |
+| `Dokumen` | sheet 2 | — | `JUMLAH` | `COUNT` | `NILAI` | `SUM` |
+| `Laporan` | sheet 2 | — | `JUMLAH` | `COUNT` | `NILAI` | `SUM` |
+| `Berita Acara` | sheet 2 | — | `JUMLAH` | `COUNT` | `NILAI` | `SUM` |
+| `orang` | legacy | `Orang` | `JUMLAH`/`RASIO` | `COUNT`/`RATIO` | `NILAI` atau `NUMERATOR` + `DENOMINATOR` | `SUM`/`RATIO_OF_SUMS` |
+
+Tiga pola `TIPE_NILAI`:
+
+| Pola | Field wajib | Aturan |
+| --- | --- | --- |
+| `RASIO` | `NUMERATOR`, `DENOMINATOR` | `DENOMINATOR` > 0; `NILAI` opsional/preview |
+| `JUMLAH` | `NILAI` | Isi jumlah; `NUMERATOR` boleh kosong, `DENOMINATOR` kosong |
+| `NILAI` | `NILAI` | Scalar/UHH/Poin; `NUMERATOR`/`DENOMINATOR` kosong |
+
+Aturan template:
+
+- `KODE_INDIKATOR`, `PUSKESMAS`, `KECAMATAN`, `DESA`, `SATUAN`, dan `TARGET_TAHUNAN` memakai formula/preview. Sel input tetap terbuka; kolom otomatis diproteksi.
+- `TIPE_NILAI` memakai dropdown `RASIO`, `JUMLAH`, `NILAI`. `KATEGORI` memakai dropdown 8 kode.
+- `PERIODE` memakai dropdown dari `_REF_PERIODE`; `TAHUNAN` ditambahkan untuk data 1× per tahun.
+- `_REF_SATUAN`, `_REF_IKU`, `_REF_KATEGORI`, `_REF_PERIODE`, `_REF_WILAYAH`, dan `_META` disembunyikan dan diproteksi.
+- `_REF_IKU` memuat 57 baris sheet 2. Indikator di luar daftar harus ditambahkan ke referensi/master, bukan diketik bebas di `DATA`.
+- `DATA` memuat 10 baris contoh yang mencakup 8 satuan sheet 2; baris contoh memakai nilai tetap, baris baru memakai formula preview.
+- Generator: [`assets/templates/bnba/gen_final_contoh.py`](../assets/templates/bnba/gen_final_contoh.py); salinan static ada di `frontend/static/templates/template-bnba-dinamis.xlsx`.
+
+**Status:** ini adalah **format final template**. Parser/aplikasi pilot belum diselaraskan dengan 18 kolom, `TIPE_NILAI`, dan `KATEGORI`; penyesuaian parser adalah pekerjaan terpisah. Kode `SRC-*` juga belum menjadi kode master aplikasi.
+
+**Verifikasi:** file `.xlsx` valid; 9 sheet; `DATA` 18 kolom; `_REF_IKU` 57 baris; `_REF_KATEGORI` 8 baris; 10 contoh; 7 data validation; `TIPE_NILAI` dan `KATEGORI` dropdown; conditional formatting; sheet referensi tersembunyi/proteksi; salinan static identik.
+
+---
+
 ---
 
 ## 11. Status berikutnya
 
-**Track A:** alur teknis upload → kalkulasi per wilayah → dashboard untuk rasio, count/scalar, dan periode tahunan sudah diimplementasikan (§10.17–§10.19). Keputusan bisnis denominator/definisi, target per desa, dan dedupe lintas submission masih terbuka; mapping desa sudah diimplementasikan (§10.19). Template v1 review ada di §10.14, template v2 eksplorasi di `assets/templates/bnba/arsip/v2/` (§10.15), dan template dinamis yang diterima parser pilot ada di [`assets/templates/bnba/template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx) (§10.16).
+**Track A:** alur teknis upload → kalkulasi per wilayah → dashboard untuk rasio, count/scalar, dan periode tahunan sudah diimplementasikan (§10.17–§10.20). Keputusan bisnis denominator/definisi, target per desa, dan dedupe lintas submission masih terbuka; mapping desa sudah diimplementasikan (§10.19). Template final terbaru ada di §10.20; parser pilot masih memakai kontrak lama §10.16/§10.18.
 
 **Track B sudah berjalan.** Progress implementasi:
 
@@ -998,7 +1075,7 @@ Urutan lanjutan:
 2. **Putuskan §10.10** — format final (long/wide), tipe nilai count/rasio, snapshot/incremental, arti per-puskesmas, input bulanan, dan sumber denominator.
 3. **A0** — lengkapi master wilayah, level wilayah, dan tipe nilai indikator; mapping desa sudah tersedia (§10.19).
 4. **A1** — perbaiki fondasi kalkulasi (filter scope, `SUM` vs `RATIO_OF_SUMS`, dedupe/supersede, source hash per scope) sebelum menambah format baru.
-5. **Review template** — untuk upload yang diterima aplikasi sekarang, gunakan [`BNBA-Semua-Satuan.xlsx`](../assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx) (§10.18). `template-bnba-dinamis.xlsx` tetap legacy untuk rasio. Setelah format disetujui Dinas, **A2** — finalisasi template + validasi + versi template; jalankan inventaris file BNBA asli saat tersedia.
+5. **Review template** — template final terbaru [`template-bnba-dinamis.xlsx`](../assets/templates/bnba/template-bnba-dinamis.xlsx) (§10.20); parser pilot masih memakai kontrak lama. Setelah format disetujui Dinas, **A2** — finalisasi template + validasi + versi template; jalankan inventaris file BNBA asli saat tersedia.
 6. **A3** — kalkulasi `DESA`/`KECAMATAN`, dashboard drill-down, dan agregasi triwulan/tahun.
 7. **A4** — adapter wide opsional dan profil berversi bila Dinas memutuskan perlu.
 8. **Fase 2/3** — geo view, hardening, dan regenerasi diagram/dokumen.

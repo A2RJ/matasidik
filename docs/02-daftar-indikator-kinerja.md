@@ -77,3 +77,12 @@ Keterangan kolom PJ Data di file sumber terbagi dua sub-kolom:
 
 > Baris terakhir "dst belum selesai" menunjukkan daftar masih berlanjut di file sumber.
 > Total baris data pada tabel di atas: 58 baris (No. 1–12 terisi nomor, sisanya tanpa nomor + 1 baris penutup).
+
+## Catatan template (2026-11-22)
+
+Template [`template-upload-contoh.xlsx`](../template-upload-contoh.xlsx) memuat **57 baris** dari tabel ini (baris 5–61, tanpa `dst belum selesai`) di sheet `_REF_IKU`, dengan kode template `SRC-005`–`SRC-061`. Kode `SRC-*` bukan kode master final; kode master harus ditetapkan saat publikasi.
+
+- Duplikat nama (3× ibu hamil, 2× hipertensi) **dipertahankan** karena dedupe masih keputusan terbuka (`rules.md` §14 #8).
+- Hanya baris 5–9 yang memiliki `Label Indikator` di sheet 2; baris lain tidak memiliki label kategori di sheet 2, kecuali 12 baris SPM yang memakai kategori dari `docs/03`.
+- 12 baris SPM (baris 17–28) memakai kategori `SPM` dari [`03-contoh-data.md`](03-contoh-data.md) dan master pilot; label di sheet 2 kosong.
+- Pemetaan label ke delapan kategori dashboard dijelaskan di [`05-rencana-bnba-wilayah.md` §10.20](05-rencana-bnba-wilayah.md#1020-template-final-berbasis-template-upload-contohxlsx-2026-11-22).

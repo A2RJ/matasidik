@@ -129,7 +129,7 @@ Puskesmas mengunggah BNBA sesuai format yang sudah ada; sistem memetakan ibu ham
 - Peta vs tabel/ranking.
 - Target per wilayah/faskes.
 
-**Template dan alur upload → dashboard (2026-11-20):** template utama `assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx` dengan kolom `periode` untuk `YYYY-MM-DD`, `YYYY-MM`, atau `YYYY` (tidak ada template tahunan terpisah); `assets/templates/bnba/template-bnba-dinamis.xlsx` tetap legacy untuk rasio. Upload, klasifikasi scope, kalkulasi per wilayah, filter dashboard, detail wilayah, serta mapping desa → puskesmas domisili sudah diimplementasikan untuk rasio, count/scalar, dan periode tahunan. Sisa: format harian, target per desa, dedupe lintas submission. v1/v2 dan file tahunan lama ada di `assets/templates/bnba/arsip/`. Detail ada di [`05-rencana-bnba-wilayah.md`](05-rencana-bnba-wilayah.md) §10.14–§10.19.
+**Template dan alur upload → dashboard (2026-11-22):** template final terbaru `assets/templates/bnba/template-bnba-dinamis.xlsx` (18 kolom, `TIPE_NILAI` RASIO/JUMLAH/NILAI, `KATEGORI` multi-select 8 kategori, 57 indikator sheet 2, periode bulanan/triwulan/semester/tahunan); `assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx` tetap alternatif, dan versi lama diarsipkan. Parser pilot belum diselaraskan dengan template 18 kolom. Upload, klasifikasi scope, kalkulasi per wilayah, filter dashboard, detail wilayah, serta mapping desa → puskesmas domisili sudah diimplementasikan untuk rasio, count/scalar, dan periode tahunan. Sisa: format harian, target per desa, dedupe lintas submission. v1/v2 dan file tahunan lama ada di `assets/templates/bnba/arsip/`. Detail ada di [`05-rencana-bnba-wilayah.md`](05-rencana-bnba-wilayah.md) §10.14–§10.20.
 
 ### Fase
 
