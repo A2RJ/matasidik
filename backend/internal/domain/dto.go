@@ -87,6 +87,7 @@ type CreateUploadParams struct {
 	WorkflowVersionID string
 	File              FileObject
 	IdempotencyKey    string
+	PreviewHash       string
 	Now               string
 }
 
@@ -97,6 +98,7 @@ type SubmissionRowInput struct {
 	KodeIndikatorRaw   string
 	MatchedIndikatorID string
 	MatchedLabelID     string
+	PeriodeID          string
 	ScopeType          string
 	ScopeCode          string
 	Value              float64
@@ -113,11 +115,32 @@ type IndicatorValueInput struct {
 	FaskesID        string
 	ScopeType       string
 	ScopeID         string
+	IKUGroupID      string
 	Numerator       float64
 	Denominator     float64
 	Value           float64
 	Status          string
 	DataVersion     string
+}
+
+type IKUGroupInput struct {
+	ID            string   `db:"id" json:"id"`
+	SubmissionID  string   `db:"submission_id" json:"submission_id"`
+	LabelID       string   `db:"label_id" json:"label_id"`
+	LabelKode     *string  `db:"label_kode" json:"label_kode,omitempty"`
+	LabelNama     *string  `db:"label_nama" json:"label_nama,omitempty"`
+	IndikatorID   string   `db:"indikator_id" json:"indikator_id"`
+	IndikatorKode *string  `db:"indikator_kode" json:"indikator_kode,omitempty"`
+	IndikatorNama *string  `db:"indikator_nama" json:"indikator_nama,omitempty"`
+	PeriodeID     string   `db:"periode_id" json:"periode_id"`
+	TipeNilai     string   `db:"tipe_nilai" json:"tipe_nilai"`
+	Satuan        string   `db:"satuan" json:"satuan"`
+	RowCount      int      `db:"row_count" json:"row_count"`
+	Numerator     float64  `db:"numerator" json:"numerator"`
+	Denominator   float64  `db:"denominator" json:"denominator"`
+	Value         *float64 `db:"value" json:"value,omitempty"`
+	Status        string   `db:"status" json:"status"`
+	GroupHash     string   `db:"group_hash" json:"group_hash"`
 }
 
 type IKUValueWrite struct {

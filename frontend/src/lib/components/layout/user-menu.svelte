@@ -57,7 +57,7 @@
 
 <div class="flex flex-wrap items-center gap-2">
   {#if $currentActor}
-    <div class="border-2 border-black bg-card px-2 py-1">
+    <div class="rounded border-app bg-surface px-2 py-1">
       <div class="font-mono text-[10px] font-bold uppercase">{ $currentActor.nama }</div>
       <div class="font-mono text-[9px] text-muted-foreground">
         {ROLE_LABELS[$currentActor.role]}{#if $currentActor.position_nama} · {$currentActor.position_nama}{/if}

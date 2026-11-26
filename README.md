@@ -38,6 +38,8 @@
 | [`docs/04-arsitektur-iku.md`](docs/04-arsitektur-iku.md) | Developer | Rancangan IKU dinamis, upload, workflow, kalkulasi, arsitektur |
 | [`docs/05-rencana-bnba-wilayah.md`](docs/05-rencana-bnba-wilayah.md) | Developer, Dinas | Rencana detail BNBA, sebaran wilayah, dan pengelompokan dashboard dinamis |
 | [`docs/06-rencana-final.md`](docs/06-rencana-final.md) | Dinas, Developer | Plan final konsolidasi: BNBA, dashboard dinamis, laporan bulanan, tata kelola IKU, role, dan workflow |
+| [`docs/final-plan-by-template.md`](docs/final-plan-by-template.md) | Dinas, Developer | BRD final berbasis `template-upload-contoh.xlsx`: requirement bisnis/fungsi, aturan data, integrasi draft, dan roadmap produksi |
+| [`docs/plan-astryx.md`](docs/plan-astryx.md) | Developer | Plan dan catatan implementasi theme kedua “Astryx” berbasis token Astryx Neutral, switch tema/mode, dan QA |
 | [`docs/schema.md`](docs/schema.md) | Developer | Skema database, relasi, enum, index, seed, dan catatan migrasi SQLite → PostgreSQL |
 | [`docs/implementation.md`](docs/implementation.md) | Developer | Struktur proyek, cara run, API pilot, repository pattern, dan batasan implementasi |
 | [`docs/rules.md`](docs/rules.md) | Agent, Developer | Aturan proyek yang mengikat dan daftar keputusan terbuka |
@@ -149,10 +151,10 @@ Tahap 5 ditempatkan di bagian bawah sebagai **dashboard final**, bukan di dereta
 
 | Tahap | Yang terjadi | Yang dilihat pengguna |
 | --- | --- | --- |
-| 1. Upload | Puskesmas mengunggah BNBA; file wajib memuat `kode_iku`, `kode_indikator`, dan periode | Form upload + konfirmasi file |
-| 2. Validasi & klasifikasi | Sistem memproses di background: cek header, kode, scope, nilai, lalu mencocokkan baris ke IKU | Halaman **“Sedang dikerjakan…”** dengan progres; tidak menunggu di request upload |
-| 3. Preview | Baris yang cocok ditampilkan; baris ambigu/mismatch dikarantina; IKU dapat dipilih ulang lewat dropdown | Tabel per baris + status + tombol **Ubah IKU** |
-| 4. Workflow | Setelah dikirim, data masuk approval berjenjang; setiap level bisa menerima/menolak dengan catatan | Timeline, catatan revisi, diff lama vs baru |
+| 1. Pilih file | Puskesmas memilih template upload final dan faskes; tahun submission dibaca dari kolom `TAHUN` | Form upload + unduhan template |
+| 2. Pratinjau browser | Browser membaca `DATA`/`_REF_*`, memvalidasi kode/scope/nilai, dan mengelompokkan per IKU/tahun | Seluruh baris, error per baris, grup IKU, detail bulan/desa, dan chart; belum ada DB write |
+| 3. Simpan | File + `preview_hash` dikirim; server memvalidasi ulang all-or-nothing, menolak overlap, lalu menyimpan dan langsung memasukkan ke `APPROVE_PKM` | Progres worker singkat lalu status **APPROVE_PKM** |
+| 4. Workflow | Approval berjenjang; setiap level bisa menerima/menolak dengan catatan. Data belum dihitung/ditampilkan sampai **FINAL** | Timeline, catatan revisi, diff lama vs baru, penanda “belum tampil di dashboard” |
 | 5. Kalkulasi & dashboard (tahap 4–5) | Data final dihitung: nilai anak, lalu induk memakai `RATIO_OF_SUMS`; dashboard ditempatkan di bawah alur sebagai output final | Nilai IKU, target, gap, status, jejak angka, dan 3 baris SPM yang terhubung ke file |
 
 ### Contoh angka pada diagram
@@ -165,7 +167,7 @@ Tahap 5 ditempatkan di bagian bawah sebagai **dashboard final**, bukan di dereta
 | `IKU-2026-001` — induk | `(450 + 380 + 20) / (500 + 400 + 20) = 850 / 920` | **92,39%** |
 | Target | 100% | gap **-7,61 pp** |
 
-Baris R3 pada contoh semula memakai kode IKU induk (rollup-only). Di preview, baris itu diubah ke `.03`, sehingga nilai 20/20 masuk ke `.03` dan baris SPM 03 tampil. Tanpa koreksi, `.03` tidak punya data (`NO_DATA`) dan induk 830/900 = 92,22%. Perbedaan ini menunjukkan mengapa **preview, pemilihan IKU, dan klasifikasi** harus eksplisit.
+Pada alur CSV lama, baris R3 semula memakai kode IKU induk (rollup-only). Di preview, baris itu diubah ke `.03`, sehingga nilai 20/20 masuk ke `.03` dan baris SPM 03 tampil. Template final tidak lagi memakai koreksi IKU manual: kode indikator menentukan label primer, dan IKU induk tetap rollup. Perbedaan ini menunjukkan mengapa **preview dan klasifikasi** harus eksplisit.
 
 ### Yang berubah bagi Dinas
 
@@ -347,9 +349,9 @@ Rancangan lengkap ada di [`docs/04-arsitektur-iku.md`](docs/04-arsitektur-iku.md
 
 **Alur klasifikasi:** `kode_iku` + `kode_indikator` + `periode` → cocokkan `INDIKATOR_LABEL` → cek `allow_direct_input` → status `MATCHED`/`MISMATCH`/`IKU_ROLLUP_ONLY`/`AMBIGUOUS`/`DUPLICATE`. Hanya IKU leaf yang boleh menerima upload; IKU induk dihitung dari `IKU_KOMPONEN`.
 
-**Preview:** dropdown “Ubah IKU” hanya berisi IKU leaf valid untuk indikator tersebut. Perubahan sebelum submit dicatat di audit; setelah submit, perubahan mengikuti revisi + approval.
+**Preview:** template upload final dibaca di browser memakai ExcelJS, divalidasi terhadap master, dikelompokkan per IKU/tahun, dan ditampilkan lengkap dengan detail bulan/kecamatan/desa serta chart shadcn/LayerChart. Pratinjau tidak menulis DB. Saat **Simpan**, server memvalidasi ulang seluruh file (all-or-nothing), menolak overlap IKU+bulan+desa/kecamatan, lalu langsung memasukkan submission ke `APPROVE_PKM`. Alur CSV lama tetap mendukung koreksi IKU per baris lewat dropdown IKU leaf.
 
-**Workflow:** default `DRAFT_PKM → APPROVE_PKM → VERIFY_DINAS → VALIDATE_KABID → FINAL`, dengan `SUBMISSION_GROUP` per pemilik data untuk submission lintas bidang. Versi workflow di-pin per submission. Catatan wajib saat return dan final; tidak ada auto-approve.
+**Workflow:** default `DRAFT_PKM → APPROVE_PKM → VERIFY_DINAS → VALIDATE_KABID → FINAL`, dengan `SUBMISSION_GROUP` per pemilik data untuk submission lintas bidang. Versi workflow di-pin per submission. Catatan wajib saat return dan final; tidak ada auto-approve. Upload template final yang valid langsung masuk `APPROVE_PKM`; kalkulasi dan tampilan dashboard baru dijalankan setelah keputusan **FINAL**. Bila kalkulasi gagal, submission dikembalikan ke tahap validasi dan tidak ditampilkan sebagai final.
 
 <img src="assets/diagrams/alur-workflow.webp" alt="Workflow approval berjenjang MATA SIDIK: DRAFT_PKM submit ke APPROVE_PKM, lalu VERIFY_DINAS, VALIDATE_KABID, dan FINAL, dengan jalur return serta SPECIAL_CHANGE pasca-final.">
 
@@ -375,7 +377,7 @@ Gap/edge case P0–P2, acceptance criteria, dan roadmap ada di [`docs/04-arsitek
 
 ## B.10 Menjalankan implementasi pilot
 
-Implementasi pilot memakai **Go Gin + SQLite + PASETO v4.local** dan **SvelteKit + shadcn-svelte/neobrutalism**. Login memakai username/password, refresh token HttpOnly, RBAC, dan mode **lihat sebagai** Admin. Database + data awal dibuat otomatis saat API pertama kali berjalan.
+Implementasi pilot memakai **Go Gin + SQLite + PASETO v4.local** dan **SvelteKit + shadcn-svelte/Tailwind**. Tampilan punya dua tema: **Neobrutalism** (neobrutalisme, default) dan **Astryx** (token Astryx dengan warna aksi semantik dan mode terang/gelap/ikuti perangkat). Login memakai username/password, refresh token HttpOnly, RBAC, dan mode **lihat sebagai** Admin. Database + data awal dibuat otomatis saat API pertama kali berjalan.
 
 ```bash
 # terminal 1 — backend + worker inline
@@ -393,17 +395,23 @@ npm run dev
 - Set `APP_AUTH_KEY` (64 hex chars = 32 byte) agar access token tetap valid setelah restart; jika kosong API memakai kunci acak sementara (refresh token di DB tetap bekerja).
 - Access token PASETO v4.local 30 menit; refresh token HttpOnly 7 hari; admin dapat memakai mode **lihat sebagai** dan tetap berada di akun target saat reload/refresh.
 - Halaman login menampilkan fungsi aplikasi di kiri dan form di kanan; alur lima langkah ditampilkan sebagai satu baris ringkas tanpa label jabatan: unggah → persetujuan Puskesmas → verifikasi → validasi → final.
+- **Tema tampilan:** pilih **Neobrutalism** (default, neobrutalisme) atau **Astryx** (warna aksi semantik) lewat tombol **Tema** di header, login, dan panduan. Astryx mendukung Terang/Gelap/Ikuti perangkat. Preferensi disimpan di perangkat (localStorage), tanpa backend; token Astryx berada di `frontend/src/lib/theme/` dan tidak membawa runtime React Astryx.
 - Semua user dapat membuka **Profil** untuk mengubah nama tampilan dan password sendiri; peran, jabatan, dan faskes tetap diatur admin.
-- Admin mengisi **Capaian tahunan** di halaman Master. Dashboard periode 2026 otomatis memakai capaian 2025; ganti periode ke 2027 berarti memakai capaian 2026 tanpa menimpa histori.
+- **Filter periode dashboard/visualisasi:** pilih mode **Bulanan** (bulan + tahun) atau **Tahunan** (tahun); nilai disimpan sebagai periode internal `YYYY-MM`/`YYYY`.
+- **Hapus pengajuan:** pengunggah dapat menghapus submission sendiri selama masih `DRAF`, dikembalikan, atau belum diproses approval Puskesmas (`APPROVE_PKM`). Submission yang sudah masuk verifikasi/validasi/final tidak dapat dihapus.
+- **Input Tahunan** (`/input-tahunan`) diisi Dinas/Admin untuk indikator tahunan/kabupaten seperti UHH; satu nilai per indikator/tahun, upsert, dan setiap perubahan masuk audit. Dashboard tahunan memakai capaian tahun berjalan bila belum ada IKU final, dan tetap memakai capaian tahun sebelumnya sebagai baseline. Admin juga dapat mengelola capaian di halaman Master.
 - Build frontend: `npm run build`; Go menyajikan `frontend/build` pada `APP_WEB_DIR`.
 - Test: `cd backend && go test ./...` · `cd frontend && npm run check`.
 - Header CSV legacy: `periode;kode_faskes;kode_kategori;kode_iku;...`; `kode_kategori` opsional, `kode_iku` adalah kode IKU rincian. Untuk upload baru gunakan template XLSX utama di bawah.
-- Template BNBA final terbaru: `assets/templates/bnba/template-bnba-dinamis.xlsx`; 18 kolom berbasis `template-upload-contoh.xlsx` + `TIPE_NILAI` (`RASIO`, `JUMLAH`, `NILAI`) + `KATEGORI` (padanan `kode_kategori` opsional). Indikator diambil dari 57 baris sheet 2 `Proses Bisnis Mata Sidik.xlsx` (kode template `SRC-005`–`SRC-061`; duplikat dipertahankan). `KATEGORI` dapat berisi lebih dari satu kode, dipisah `;`: `IKU`, `IKK`, `SPM`, `RIBK`, `PROGRAM`, `KEGIATAN`, `SUB_KEGIATAN`, `BIDANG_TIMKER`; kosong berarti sheet 2 tidak memberi label. Satuan sheet 2: `(tahun)`, `Kasus`, `%`, `Poin`, `Rasio`, `Dokumen`, `Laporan`, `Berita Acara`; varian `Persentase`/`(%)` dinormalisasi ke `%`; `orang` dipertahankan sebagai legacy dari master pilot lama. Versi lama diarsipkan di `assets/templates/bnba/arsip/template-bnba-dinamis-v3.xlsx`.
+- **Template upload final yang dipakai aplikasi:** `frontend/static/templates/template-upload-final.xlsx` (16 kolom, `PERIODE` `MM/YYYY`, scope desa/kecamatan, `_META TEMPLATE_VERSION` `2026-11-26-final`). File ini dihasilkan dari root oleh `assets/templates/bnba/gen_upload_final.py` (`make gen-template`); root tetap menjadi sumber acuan. Server menolak versi template yang tidak terdaftar di `template_version`.
+- **Master staging:** jalankan `make import-master` untuk mengimpor 54 indikator kanonik, 57 alias `SRC-*`, periode 2026, dan target dari draft. Data ini staging/inferred, bukan publikasi master produksi.
+- **Template final yang menjadi acuan (2026-11-25):** `template-upload-contoh.xlsx` (16 kolom). **Keputusan 2026-11-25:** kode IKU = kode indikator; kode IKU induk tetap kode label; template upload bulanan dengan `PERIODE` `MM/YYYY`; indikator tahunan lewat form; TW/S dihapus; satu file = satu tahun/submission dan boleh banyak bulan; beberapa file per tahun diperbolehkan dan masing-masing punya approval; upload hanya scope desa/kecamatan (PKM/KAB ditolak); nama indikator sama digabung dengan detail per desa/kecamatan; grup data induk per IKU/tahun dengan detail bulan/desa; total tahunan gabungan semua submission final; overlap IKU+bulan+desa/kecamatan ditolak; kategori kosong memakai inferensi draft; status 3-state dapat dikonfigurasi; input tahunan oleh Dinas/Admin; preview upload di browser tanpa menyimpan, lalu Simpan divalidasi ulang backend dan langsung masuk antrean approval; visualisasi memakai komponen shadcn-svelte Chart berbasis LayerChart. BRD final, requirement, dan rencana penyesuaian parser/master data ada di [`docs/final-plan-by-template.md`](docs/final-plan-by-template.md). Template 18 kolom `assets/templates/bnba/template-bnba-dinamis.xlsx` masih ada dan perlu diselaraskan atau diarsipkan sesuai keputusan.
+- Template BNBA final sebelumnya: `assets/templates/bnba/template-bnba-dinamis.xlsx`; 18 kolom berbasis `template-upload-contoh.xlsx` + `TIPE_NILAI` (`RASIO`, `JUMLAH`, `NILAI`) + `KATEGORI` (padanan `kode_kategori` opsional). Indikator diambil dari 57 baris sheet 2 `Proses Bisnis Mata Sidik.xlsx` (kode template `SRC-005`–`SRC-061`; duplikat dipertahankan). `KATEGORI` dapat berisi lebih dari satu kode, dipisah `;`: `IKU`, `IKK`, `SPM`, `RIBK`, `PROGRAM`, `KEGIATAN`, `SUB_KEGIATAN`, `BIDANG_TIMKER`; kosong berarti sheet 2 tidak memberi label. Satuan sheet 2: `(tahun)`, `Kasus`, `%`, `Poin`, `Rasio`, `Dokumen`, `Laporan`, `Berita Acara`; varian `Persentase`/`(%)` dinormalisasi ke `%`; `orang` dipertahankan sebagai legacy dari master pilot lama. Versi lama diarsipkan di `assets/templates/bnba/arsip/template-bnba-dinamis-v3.xlsx`.
 - Template alternatif `assets/templates/bnba/final/BNBA-Semua-Satuan.xlsx` (sheet `Rasio`/`Nilai`) tetap tersedia; detail ada di [`docs/05` §10.18](docs/05-rencana-bnba-wilayah.md#1018-satu-template-untuk-semua-satuan-dan-periode-2026-11-20).
 - Template final 3 pola: lihat [`docs/05` §10.20](docs/05-rencana-bnba-wilayah.md).
 - Mapping desa → puskesmas domisili dikelola di Master → **Mapping Desa**; agregasi faskes memakai mapping aktif, fallback ke uploader hanya bila desa belum punya nilai.
-- Parser dan kalkulasi pilot mendukung `RATIO`/`COUNT`/`SCALAR` dan periode tahunan, tetapi kontrak upload masih memakai header lama (`periode`, `kode_iku`, `kode_indikator`, `scope_type`, `scope_code`); template final 18 kolom belum diselaraskan dengan parser.
-- Laporan absolut bulanan: `GET /dashboard/spm/monthly?tahun=2026` dan ekspor XLSX/PDF; memakai target layanan tahunan (`target_layanan_tahunan`) dan status bulanan vs target bulanan.
+- Parser template final 16 kolom (`backend/internal/ingest`) dan kalkulasi pilot mendukung `RATIO`/`COUNT`/`SCALAR`, submission tahunan dengan baris bulanan, alias `SRC-*`, serta grup IKU/tahun. CSV lama tetap didukung untuk kompatibilitas. Template 18 kolom lama diarsipkan/dipertahankan sebagai referensi, bukan kontrak unggah utama.
+- Laporan absolut bulanan: `GET /dashboard/spm/monthly?tahun=2026` dan ekspor XLSX/PDF; memakai target layanan tahunan (`target_layanan_tahunan`) dan status bulanan vs target bulanan. Halaman `/laporan` menampilkan matriks 12 bulan + triwulan + ekspor; `/visualisasi` menampilkan chart shadcn/LayerChart IKU per puskesmas, peringkat indikator, dan tren bulanan satu indikator.
 - Data awal: submission final `S-2026-05-001`, 3 baris, induk 92,39%.
 - Reset data: hapus `backend/data/` lalu jalankan API lagi.
 

@@ -67,6 +67,7 @@ func NewRouter(cfg config.Config, h *handler.Handler) *gin.Engine {
 		api.POST("/submissions", h.UploadSubmission)
 		api.GET("/submissions", h.Submissions)
 		api.GET("/submissions/:id", h.SubmissionDetail)
+		api.DELETE("/submissions/:id", h.DeleteSubmission)
 		api.PATCH("/submissions/:id/rows/:rowId", h.UpdateSubmissionRow)
 		api.POST("/submissions/:id/submit", h.SubmitSubmission)
 		api.POST("/submissions/:id/decision", h.Decision)

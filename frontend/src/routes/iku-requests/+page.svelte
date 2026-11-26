@@ -164,12 +164,12 @@
   {/snippet}
 </PageHeader>
 
-{#if error}<div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
-{#if message}<div class="mb-4 border-2 border-black bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
+{#if error}<div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
+{#if message}<div class="mb-4 rounded border-app bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
 
 {#if canApply}
   <Card class="mb-4">
-    <div class="border-b-2 border-black bg-secondary px-4 py-3">
+    <div class="border-b-app bg-secondary px-4 py-3">
       <div class="nb-kicker">Form pengajuan</div>
       <h2 class="mt-1 text-xl">Ajukan perubahan IKU</h2>
     </div>
@@ -200,14 +200,14 @@
         <label class="flex items-center gap-2 font-mono text-[10px] font-bold uppercase"><input type="checkbox" bind:checked={form.is_rollup_only} /> Nilai dari komponen</label>
       {/if}
     </div>
-    <div class="flex justify-end border-t-2 border-black p-4">
+    <div class="flex justify-end border-t-app p-4">
       <Button variant="success" disabled={saving} onclick={submitRequest}><Plus size={14} /> Kirim pengajuan</Button>
     </div>
   </Card>
 {/if}
 
 <Card>
-  <div class="border-b-2 border-black bg-muted px-4 py-3">
+  <div class="border-b-app bg-muted px-4 py-3">
     <div class="nb-kicker">Daftar pengajuan</div>
     <h2 class="mt-1 text-xl">Antrean persetujuan IKU</h2>
   </div>

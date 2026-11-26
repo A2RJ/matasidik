@@ -16,21 +16,21 @@
     icon?: Snippet;
   } = $props();
 
-  const tones = {
-    primary: 'bg-primary',
-    secondary: 'bg-secondary',
-    success: 'bg-success',
-    warning: 'bg-warning',
-    danger: 'bg-destructive',
-    muted: 'bg-muted'
-  };
+  const toneClass = $derived({
+    primary: 'stat-tone-primary',
+    secondary: 'stat-tone-secondary',
+    success: 'stat-tone-success',
+    warning: 'stat-tone-warning',
+    danger: 'stat-tone-danger',
+    muted: 'stat-tone-muted'
+  }[tone]);
 </script>
 
-<div class={cn('border-2 border-black p-4 shadow-nb', tones[tone])}>
+<div class={cn('app-stat-card rounded border-app p-4 shadow-nb', toneClass)}>
   <div class="flex items-start justify-between gap-2">
     <div class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">{label}</div>
-    {#if icon}<div class="border-2 border-black bg-card p-1">{@render icon()}</div>{/if}
+    {#if icon}<div class="rounded border-app bg-card p-1 text-foreground">{@render icon()}</div>{/if}
   </div>
   <div class="mt-3 text-3xl font-bold leading-none">{value}</div>
-  {#if hint}<div class="mt-2 font-mono text-[10px] leading-relaxed text-foreground/70">{hint}</div>{/if}
+  {#if hint}<div class="mt-2 font-mono text-[10px] leading-relaxed opacity-75">{hint}</div>{/if}
 </div>

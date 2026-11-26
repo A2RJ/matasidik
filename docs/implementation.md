@@ -9,7 +9,7 @@
 | Backend | Go + Gin + PASETO | Selaras `docs/rules.md` §4 |
 | Database | **SQLite** (`modernc.org/sqlite`) | Diminta pemilik proyek untuk phase awal; produksi wajib PostgreSQL sesuai `docs/rules.md` |
 | Frontend | Svelte 5 + SvelteKit + Vite | Build statis, satu origin dengan API |
-| UI | shadcn-svelte pattern + neobrutalism.dev | Komponen di `frontend/src/lib/components/ui`; sidebar neobrutalism |
+| UI | shadcn-svelte + Tailwind 3; tema **Neobrutalism** (neobrutalisme) dan **Astryx** (Astryx Neutral) | Komponen di `frontend/src/lib/components/ui`; switch tema di header, login, dan panduan |
 | Auth | **PASETO v4.local + refresh cookie** | Access token 30 menit, refresh HttpOnly 7 hari; RBAC + actingAs admin |
 | Arsitektur | Modular monolith + worker | `cmd/api` dan `cmd/worker`; API bisa menjalankan worker inline untuk dev |
 | Pola akses data | Repository pattern | Service tidak menulis SQL; implementasi SQLite di `internal/repository/sqlite` |
@@ -42,12 +42,13 @@ backend/
 
 frontend/
   src/
-    app.css                     # tema neobrutalism + Tailwind
+    app.css                     # Tailwind + kelas semantik + penyesuaian tema
     lib/
       api/client.ts             # API client typed + Bearer PASETO + refresh
+      theme/                    # token Neobrutalism/Astryx, switch, provenance Astryx
       components/
         ui/                     # Button, Card, Badge, Input, Select, Table, Modal, dll.
-        layout/                 # Sidebar fixed, UserMenu/actingAs
+        layout/                 # Sidebar fixed, UserMenu/actingAs, ThemeSwitcher
         dashboard/              # StatCard, MultiBarChart
         upload/                 # PreviewRow
       constants/                # enum, label UI, route
@@ -312,9 +313,21 @@ File yang terdampak:
 - `stores/session.ts`: bootstrap, actors, periode, selected period.
 - `api/client.ts`: client typed + actor header.
 
-Komponen mengikuti struktur shadcn-svelte (`components.json`, `$lib/components/ui`, `tailwind-variants`, helper `cn`) dan divariasikan dengan gaya neobrutalism.dev (border tebal, shadow keras, warna kontras). CLI shadcn-svelte tidak dijalankan agar tema neobrutalism tidak tertimpa.
+Komponen mengikuti struktur shadcn-svelte (`components.json`, `$lib/components/ui`, `tailwind-variants`, helper `cn`) dan divariasikan dengan gaya neobrutalism.dev (border tebal, shadow keras, warna kontras). CLI shadcn-svelte tidak dijalankan agar tema Neobrutalism tidak tertimpa.
 
-**Chart.** [ChartCN](https://www.shadcndeck.com/chartcn) adalah generator React/Recharts, sehingga tidak kompatibel langsung dengan Svelte 5. Visualisasi yang diminta diimplementasikan sebagai `MultiBarChart.svelte` dengan pola ChartCN: grouped multi-series bar, legend seluruh IKU leaf, label nilai, dan tooltip native. Data berasal dari `GET /api/v1/dashboard/iku-by-faskes`.
+### 8.1 Tema tampilan dan switch
+
+- **Neobrutalism** adalah default dan mempertahankan tampilan neobrutalisme sebelumnya.
+- **Astryx** adalah theme kedua yang mengadaptasi token Astryx Neutral `@astryxdesign/theme-neutral@0.7.17` (MIT). Aplikasi **tidak** memasang React, `@astryxdesign/core`, atau komponen Astryx; hanya nilai token/visual yang dipakai.
+- Token berada di `frontend/src/lib/theme/tokens.css`; provenance ada di `frontend/src/lib/theme/UPSTREAM.md`; logika switch ada di `frontend/src/lib/theme/index.ts`.
+- Status tema disimpan di `<html data-theme="neobrutalism|astryx" data-mode="light|dark">`. Preferensi disimpan di `localStorage` (`matasidik.theme.v1`, `matasidik.mode.v1`), bukan di backend.
+- Theme Astryx mendukung Terang, Gelap, dan Ikuti perangkat. Theme Neobrutalism tetap terang.
+- Font Astryx adalah Figtree (via `@fontsource-variable/figtree@5.3.0`); Neobrutalism tetap memakai Space Grotesk dan JetBrains Mono.
+- Inline script di `frontend/src/app.html` menerapkan tema sebelum CSS pertama kali dilukis; `meta[name="theme-color"]` ikut berubah.
+- Switch tersedia di header shell, halaman login, dan panduan publik. Label UI memakai nama asli “Neobrutalism”/“Astryx”. Astryx memakai warna aksi semantik (biru untuk aksi utama, kuning untuk sekunder, hijau/kuning/merah untuk status), bukan aksi netral.
+- Chart memakai token `--app-data-*`; theme Astryx memakai palet kategorikal Astryx dan warna aksi semantik, theme Neobrutalism mempertahankan palet lama.
+
+**Chart.** Seluruh chart memakai komponen `shadcn-svelte` Chart (`Chart.Container`, `Chart.Tooltip`, `Chart.Legend`) di `$lib/components/ui/chart` dengan [LayerChart](https://next.layerchart.com) 2.0 sebagai renderer. `MultiBarChart.svelte`, `PreviewChart.svelte`, peringkat indikator, dan tren bulanan memakai pola yang sama; data multi-series berasal dari `GET /api/v1/dashboard/iku-by-faskes`.
 
 Jangan menulis label status langsung di halaman; gunakan map di `constants/enums.ts`.
 

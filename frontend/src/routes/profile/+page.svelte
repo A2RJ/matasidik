@@ -101,7 +101,7 @@
   {#snippet actions()}
     <a
       href="/"
-      class="inline-flex h-10 items-center gap-2 border-2 border-black bg-card px-4 font-mono text-xs font-bold uppercase shadow-nbsm"
+      class="inline-flex h-10 items-center gap-2 rounded border-app bg-card px-4 font-mono text-xs font-bold uppercase shadow-nbsm"
     >
       <ArrowLeft size={14} /> Dashboard
     </a>
@@ -109,17 +109,17 @@
 </PageHeader>
 
 {#if isActing}
-  <div class="mb-4 border-2 border-black bg-warning p-3 font-mono text-xs font-bold">
+  <div class="mb-4 rounded border-app bg-warning p-3 font-mono text-xs font-bold">
     Anda sedang melihat akun {$currentActor?.nama}. Kembali ke akun Admin untuk mengubah profil.
   </div>
 {/if}
 
 <div class="grid gap-4 xl:grid-cols-[340px_1fr]">
   <Card>
-    <div class="border-b-2 border-black bg-primary p-4">
+    <div class="border-b-app bg-primary p-4">
       <div class="flex items-center gap-3">
         <div
-          class="flex h-16 w-16 shrink-0 items-center justify-center border-2 border-black bg-card font-mono text-2xl font-bold shadow-nbsm"
+          class="flex h-16 w-16 shrink-0 items-center justify-center rounded border-app bg-card font-mono text-2xl font-bold shadow-nbsm"
         >
           {initial}
         </div>
@@ -137,11 +137,11 @@
         {#if $currentActor?.position_nama}<Badge tone="neutral">{$currentActor.position_nama}</Badge>{/if}
       </div>
       <dl class="space-y-2">
-        <div class="flex items-start justify-between gap-3 border-b border-black/10 pb-2">
+        <div class="flex items-start justify-between gap-3 border-b-app-subtle pb-2">
           <dt class="font-mono text-[10px] font-bold uppercase text-muted-foreground">Faskes</dt>
           <dd class="text-right font-semibold">{faskesNama}</dd>
         </div>
-        <div class="flex items-start justify-between gap-3 border-b border-black/10 pb-2">
+        <div class="flex items-start justify-between gap-3 border-b-app-subtle pb-2">
           <dt class="font-mono text-[10px] font-bold uppercase text-muted-foreground">Bidang</dt>
           <dd class="text-right font-semibold">{bidangNama}</dd>
         </div>
@@ -152,7 +152,7 @@
       </dl>
     </div>
 
-    <div class="flex items-start gap-2 border-t-2 border-black bg-muted p-3 text-xs">
+    <div class="flex items-start gap-2 border-t-app bg-muted p-3 text-xs">
       <UserRound size={14} class="mt-0.5 shrink-0" />
       <p>Username, peran, jabatan, dan faskes hanya dapat diubah oleh admin.</p>
     </div>
@@ -161,7 +161,7 @@
   <div class="space-y-4">
     <Card>
       <form onsubmit={saveProfile}>
-        <div class="border-b-2 border-black bg-muted px-4 py-3">
+        <div class="border-b-app bg-muted px-4 py-3">
           <div class="nb-kicker">Identitas</div>
           <h2 class="mt-1 text-xl">Data akun</h2>
         </div>
@@ -181,7 +181,7 @@
             <Input id="username" value={$currentActor?.username ?? ''} disabled />
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t-2 border-black px-4 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t-app px-4 py-3">
           <div class="font-mono text-[10px] font-bold">
             {#if profileError}<span class="text-destructive">{profileError}</span>{:else if profileMessage}<span class="text-success-foreground">{profileMessage}</span>{/if}
           </div>
@@ -194,7 +194,7 @@
 
     <Card>
       <form onsubmit={changePassword}>
-        <div class="flex items-center gap-2 border-b-2 border-black bg-muted px-4 py-3">
+        <div class="flex items-center gap-2 border-b-app bg-muted px-4 py-3">
           <KeyRound size={18} />
           <div>
             <div class="nb-kicker">Keamanan</div>
@@ -236,7 +236,7 @@
             />
           </div>
         </div>
-        <div class="border-t-2 border-black bg-muted px-4 py-3 text-xs">
+        <div class="border-t-app bg-muted px-4 py-3 text-xs">
           <div class="flex items-start gap-2">
             <ShieldCheck size={14} class="mt-0.5 shrink-0" />
             <p>
@@ -245,7 +245,7 @@
             </p>
           </div>
         </div>
-        <div class="flex flex-wrap items-center justify-between gap-3 border-t-2 border-black px-4 py-3">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-t-app px-4 py-3">
           <div class="font-mono text-[10px] font-bold">
             {#if passwordError}<span class="text-destructive">{passwordError}</span>{:else if passwordMessage}<span class="text-success-foreground">{passwordMessage}</span>{/if}
           </div>

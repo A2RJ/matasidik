@@ -165,6 +165,8 @@ export const api = {
   submissions: (params: { periode?: string; status?: string; faskes_id?: string } = {}) =>
     request<Submission[]>(`/submissions${query(params)}`),
   submission: (id: string) => request<SubmissionDetail>(`/submissions/${id}`),
+  deleteSubmission: (id: string) =>
+    request<{ ok: boolean }>(`/submissions/${id}`, { method: 'DELETE' }),
   upload: (form: FormData, idempotencyKey?: string) =>
     request<{ submission: Submission; job?: Job }>('/submissions', {
       method: 'POST',

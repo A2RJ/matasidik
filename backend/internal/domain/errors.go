@@ -16,6 +16,10 @@ func NewError(status int, code, message string) *AppError {
 	return &AppError{Code: code, Message: message, Status: status}
 }
 
+func NewErrorWithDetails(status int, code, message string, details map[string]any) *AppError {
+	return &AppError{Code: code, Message: message, Status: status, Details: details}
+}
+
 func Validation(message string, details map[string]any) *AppError {
 	return &AppError{Code: "VALIDATION_ERROR", Message: message, Status: 400, Details: details}
 }

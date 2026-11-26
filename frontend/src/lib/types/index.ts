@@ -167,6 +167,7 @@ export interface Indicator {
   pj_timker?: string;
   label_ids?: string[];
   primary_label_id?: string;
+  aliases?: string[];
   aktif: boolean;
 }
 
@@ -422,6 +423,7 @@ export interface Submission {
   periode_id: string;
   file_id: string;
   file_hash: string;
+  preview_hash?: string;
   status: SubmissionStatus;
   step: string;
   master_release_id?: string;
@@ -473,12 +475,33 @@ export interface SubmissionRevision {
   created_at: string;
 }
 
+export interface IKUGroup {
+  id: string;
+  submission_id: string;
+  label_id: string;
+  label_kode?: string;
+  label_nama?: string;
+  indikator_id?: string;
+  indikator_kode?: string;
+  indikator_nama?: string;
+  periode_id: string;
+  tipe_nilai: string;
+  satuan: string;
+  row_count: number;
+  numerator: number;
+  denominator: number;
+  value?: number;
+  status: string;
+  group_hash?: string;
+}
+
 export interface SubmissionDetail {
   submission: Submission;
   rows: SubmissionRow[];
   reviews: SubmissionReview[] | null;
   revisions: SubmissionRevision[];
   allowed_iku: Record<string, Label[]>;
+  groups?: IKUGroup[];
   blockers: number;
 }
 

@@ -11,7 +11,7 @@
     overlay,
     inline = 'scroll',
     access = '',
-    size = 'wide'
+    size = 'compact'
   }: {
     src: string;
     alt: string;
@@ -94,7 +94,11 @@
   }}
 />
 
-<figure class="overflow-hidden border-2 border-black bg-card shadow-nb" class:mx-auto={size === 'compact'} class:max-w-[30rem]={size === 'compact'}>
+<figure
+  class="mx-auto overflow-hidden rounded border-app bg-card shadow-nb"
+  class:max-w-[18rem]={size === 'compact'}
+  class:max-w-[26rem]={size === 'wide'}
+>
   <button
     type="button"
     class="group relative block w-full cursor-zoom-in text-left"
@@ -102,8 +106,8 @@
     aria-label={`Buka ${alt} dalam ukuran penuh`}
   >
     <div
-      class="bg-white"
-      class:max-h-[620px]={inline === 'scroll'}
+      class="bg-surface"
+      class:max-h-[320px]={inline === 'scroll'}
       class:overflow-auto={inline === 'scroll'}
       class:nb-scroll={inline === 'scroll'}
     >
@@ -111,11 +115,11 @@
         <img {src} {alt} class="block w-full" loading="lazy" />
         {#if overlay}
           <div
-            class="pointer-events-none absolute rounded-xl border-4 border-green-600 shadow-[0_0_0_2px_rgba(255,255,255,0.9)]"
+            class="pointer-events-none absolute rounded-xl border-4 border-success shadow-[0_0_0_2px_rgba(255,255,255,0.9)]"
             style={`left:${overlay.left}%;top:${overlay.top}%;width:${overlay.width}%;height:${overlay.height}%;`}
           >
             {#if overlay.label}
-              <span class="absolute left-1 top-1 bg-green-600 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+              <span class="absolute left-1 top-1 bg-success px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-inverted-foreground">
                 {overlay.label}
               </span>
             {/if}
@@ -125,16 +129,16 @@
     </div>
   </button>
 
-  <figcaption class="border-t-2 border-black bg-card px-3 py-3">
+  <figcaption class="border-t-app bg-card px-3 py-3">
     <div class="flex flex-wrap items-center justify-between gap-2">
       <div class="font-mono text-[10px] font-bold uppercase tracking-[0.08em]">{caption}</div>
-      <span class="border border-black/30 bg-muted px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">
+      <span class="border border-app-subtle bg-muted px-1.5 py-0.5 font-mono text-[9px] uppercase text-muted-foreground">
         klik untuk memperbesar
       </span>
     </div>
     {#if detail}<p class="mt-1 text-xs leading-relaxed text-muted-foreground">{detail}</p>{/if}
     {#if access}
-      <div class="mt-2 border-2 border-black bg-secondary px-2 py-1 font-mono text-[10px] leading-relaxed">
+      <div class="mt-2 rounded border-app bg-secondary px-2 py-1 font-mono text-[10px] leading-relaxed">
         <b>Cara akses:</b> {access}
       </div>
     {/if}
@@ -144,7 +148,7 @@
 <dialog
   bind:this={dialog}
   onclose={onClose}
-  class="m-auto max-h-[96vh] w-[96vw] max-w-[1500px] overflow-hidden border-2 border-black bg-card p-0 shadow-nb backdrop:bg-black/70"
+  class="m-auto max-h-[96vh] w-[96vw] max-w-[1500px] overflow-hidden rounded border-app bg-card p-0 shadow-nb backdrop:bg-overlay"
   class:w-[100vw]={expanded}
   class:h-[100vh]={expanded}
   class:max-h-none={expanded}
@@ -152,7 +156,7 @@
   class:border-0={expanded}
   aria-label={`Pratinjau ${caption}`}
 >
-  <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-black bg-secondary px-3 py-2">
+  <div class="flex flex-wrap items-center justify-between gap-2 border-b-app bg-secondary px-3 py-2">
     <div class="min-w-0">
       <div class="nb-kicker">Pratinjau screenshot</div>
       <div class="truncate font-mono text-[10px] font-bold">{caption}</div>
@@ -160,19 +164,19 @@
     <div class="flex flex-wrap items-center gap-1">
       <button
         type="button"
-        class="inline-flex h-8 items-center gap-1 border-2 border-black bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm disabled:opacity-40"
+        class="inline-flex h-8 items-center gap-1 rounded border-app bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm disabled:opacity-40"
         onclick={() => zoomBy(-0.25)}
         disabled={zoom <= 0.5}
         aria-label="Perkecil"
       >
         <ZoomOut size={14} />
       </button>
-      <span class="min-w-12 border-2 border-black bg-card px-2 py-1 text-center font-mono text-[10px] font-bold">
+      <span class="min-w-12 rounded border-app bg-card px-2 py-1 text-center font-mono text-[10px] font-bold">
         {zoomLabel}
       </span>
       <button
         type="button"
-        class="inline-flex h-8 items-center gap-1 border-2 border-black bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm disabled:opacity-40"
+        class="inline-flex h-8 items-center gap-1 rounded border-app bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm disabled:opacity-40"
         onclick={() => zoomBy(0.25)}
         disabled={zoom >= 3}
         aria-label="Perbesar"
@@ -181,21 +185,21 @@
       </button>
       <button
         type="button"
-        class="inline-flex h-8 items-center gap-1 border-2 border-black bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm"
+        class="inline-flex h-8 items-center gap-1 rounded border-app bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm"
         onclick={reset}
       >
         <RotateCcw size={13} /> Fit
       </button>
       <button
         type="button"
-        class="inline-flex h-8 items-center gap-1 border-2 border-black bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm"
+        class="inline-flex h-8 items-center gap-1 rounded border-app bg-card px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm"
         onclick={toggleFullscreen}
       >
         {#if immersive}<Minimize2 size={13} /> Keluar{:else}<Maximize2 size={13} /> Layar penuh{/if}
       </button>
       <button
         type="button"
-        class="inline-flex h-8 items-center gap-1 border-2 border-black bg-destructive px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm"
+        class="inline-flex h-8 items-center gap-1 rounded border-app bg-destructive px-2 font-mono text-[10px] font-bold uppercase shadow-nbsm"
         onclick={close}
       >
         <X size={14} /> Tutup
@@ -203,16 +207,16 @@
     </div>
   </div>
 
-  <div class="overflow-auto bg-neutral-900 p-3 nb-scroll" style="max-height: calc(100vh - 150px);">
+  <div class="overflow-auto bg-inverted p-3 nb-scroll" style="max-height: calc(100vh - 150px);">
     <div class="relative mx-auto" style={`width:${zoom * 100}%;`}>
       <img {src} {alt} class="block w-full" />
       {#if overlay}
         <div
-          class="pointer-events-none absolute rounded-xl border-4 border-green-500 shadow-[0_0_0_2px_rgba(255,255,255,0.9)]"
+          class="pointer-events-none absolute rounded-xl border-4 border-success shadow-[0_0_0_2px_rgba(255,255,255,0.9)]"
           style={`left:${overlay.left}%;top:${overlay.top}%;width:${overlay.width}%;height:${overlay.height}%;`}
         >
           {#if overlay.label}
-            <span class="absolute left-1 top-1 bg-green-600 px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-white">
+            <span class="absolute left-1 top-1 bg-success px-1.5 py-0.5 font-mono text-[9px] font-bold uppercase tracking-[0.08em] text-inverted-foreground">
               {overlay.label}
             </span>
           {/if}
@@ -221,7 +225,7 @@
     </div>
   </div>
 
-  <div class="border-t-2 border-black bg-card px-3 py-2 text-xs text-muted-foreground">
+  <div class="border-t-app bg-card px-3 py-2 text-xs text-muted-foreground">
     {detail || caption}{#if access} · <b>Cara akses:</b> {access}{/if} · Gunakan tombol perbesar atau layar penuh untuk membaca detail.
   </div>
 </dialog>

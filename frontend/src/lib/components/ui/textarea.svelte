@@ -7,7 +7,8 @@
     rows = 4,
     name = '',
     id = '',
-    required = false
+    required = false,
+    disabled = false
   }: {
     value?: string;
     placeholder?: string;
@@ -16,7 +17,8 @@
     name?: string;
     id?: string;
     required?: boolean;
+    disabled?: boolean;
   } = $props();
 </script>
 
-<textarea bind:value {placeholder} {rows} {name} {id} {required} class={cn('nb-textarea', className)}></textarea>
+<textarea bind:value {placeholder} {rows} {name} {id} {required} {disabled} class={cn('nb-textarea', className)}></textarea>

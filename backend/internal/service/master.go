@@ -127,6 +127,14 @@ func (s *MasterService) attachIndicatorLabels(ctx context.Context, indicators []
 	for _, link := range links {
 		byIndicator[link.IndikatorID] = append(byIndicator[link.IndikatorID], link)
 	}
+	aliases, err := s.repo.ListIndicatorAliases(ctx)
+	if err != nil {
+		return err
+	}
+	aliasByIndicator := map[string][]string{}
+	for _, alias := range aliases {
+		aliasByIndicator[alias.IndikatorID] = append(aliasByIndicator[alias.IndikatorID], alias.Alias)
+	}
 	for i := range indicators {
 		for _, link := range byIndicator[indicators[i].ID] {
 			indicators[i].LabelIDs = append(indicators[i].LabelIDs, link.LabelID)
@@ -135,6 +143,7 @@ func (s *MasterService) attachIndicatorLabels(ctx context.Context, indicators []
 				indicators[i].PrimaryLabelID = &labelID
 			}
 		}
+		indicators[i].Aliases = aliasByIndicator[indicators[i].ID]
 	}
 	return nil
 }
@@ -812,6 +821,15 @@ func validateCapaianTarget(labelID, indikatorID string) error {
 	return nil
 }
 
+func canInputAnnual(role domain.Role) bool {
+	switch role {
+	case domain.RoleVerifier, domain.RoleKabid, domain.RoleSekretaris, domain.RoleAdmin:
+		return true
+	default:
+		return false
+	}
+}
+
 func validateCapaianYear(tahun int) error {
 	if tahun < 2000 || tahun > 2100 {
 		return domain.Validation("tahun capaian harus antara 2000 dan 2100", nil)
@@ -820,8 +838,8 @@ func validateCapaianYear(tahun int) error {
 }
 
 func (s *MasterService) CreateCapaianTahunan(ctx context.Context, in CapaianTahunanInput, actor *domain.User) (*domain.CapaianTahunan, error) {
-	if actor.Role != domain.RoleAdmin {
-		return nil, domain.Forbidden("hanya admin yang boleh mengisi capaian tahunan")
+	if !canInputAnnual(actor.Role) {
+		return nil, domain.Forbidden("hanya Dinas/Admin yang boleh mengisi capaian tahunan")
 	}
 	if err := validateCapaianTarget(in.LabelID, in.IndikatorID); err != nil {
 		return nil, err
@@ -867,8 +885,8 @@ func (s *MasterService) CreateCapaianTahunan(ctx context.Context, in CapaianTahu
 }
 
 func (s *MasterService) UpdateCapaianTahunan(ctx context.Context, id string, in CapaianTahunanInput, actor *domain.User) (*domain.CapaianTahunan, error) {
-	if actor.Role != domain.RoleAdmin {
-		return nil, domain.Forbidden("hanya admin yang boleh mengubah capaian tahunan")
+	if !canInputAnnual(actor.Role) {
+		return nil, domain.Forbidden("hanya Dinas/Admin yang boleh mengubah capaian tahunan")
 	}
 	c, err := s.repo.GetCapaianTahunan(ctx, id)
 	if err != nil {
@@ -909,8 +927,8 @@ func (s *MasterService) UpdateCapaianTahunan(ctx context.Context, id string, in 
 }
 
 func (s *MasterService) DeleteCapaianTahunan(ctx context.Context, id string, actor *domain.User) error {
-	if actor.Role != domain.RoleAdmin {
-		return domain.Forbidden("hanya admin yang boleh menghapus capaian tahunan")
+	if !canInputAnnual(actor.Role) {
+		return domain.Forbidden("hanya Dinas/Admin yang boleh menghapus capaian tahunan")
 	}
 	return s.repo.DeleteCapaianTahunan(ctx, id)
 }

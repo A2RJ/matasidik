@@ -14,6 +14,7 @@
   import StatusBadge from '$lib/components/ui/status-badge.svelte';
   import StatCard from '$lib/components/dashboard/stat-card.svelte';
   import MultiBarChart from '$lib/components/dashboard/multi-bar-chart.svelte';
+  import PeriodFilter from '$lib/components/dashboard/period-filter.svelte';
   import { PAGE_COPY, TABLE_LABELS, EMPTY_STATE } from '$lib/constants/labels';
   import { DISPLAY_STATUS_LABELS, STATUS_TARGET_NOTE } from '$lib/constants/enums';
   import { formatPercent, formatNumber, formatMetric, formatGap } from '$lib/utils';
@@ -35,7 +36,6 @@
   let filterStatus = $state('');
   let filterCategory = $state('SPM');
 
-  let periodOptions = $derived($periods.map((p) => ({ value: p.id, label: p.bulan === 0 ? `${p.tahun} (tahunan)` : p.kode })));
   let faskesOptions = $derived(($bootstrap?.faskes ?? []).map((f) => ({ value: f.id, label: f.nama })));
   let wilayahOptions = $derived(
     [...($bootstrap?.wilayah ?? [])]
@@ -222,8 +222,8 @@
 
   function downloadTemplate() {
     const a = document.createElement('a');
-    a.href = '/templates/BNBA-Semua-Satuan.xlsx';
-    a.download = 'BNBA-Semua-Satuan.xlsx';
+    a.href = '/templates/template-upload-final.xlsx';
+    a.download = 'template-upload-final.xlsx';
     a.click();
   }
 
@@ -261,10 +261,10 @@
 </PageHeader>
 
 {#if error}
-  <div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>
+  <div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>
 {/if}
 
-<div class="mb-4 border-2 border-black bg-secondary p-3 font-mono text-[11px] font-bold">
+<div class="mb-4 rounded border-app bg-secondary p-3 font-mono text-[11px] font-bold">
   {STATUS_TARGET_NOTE}
 </div>
 
@@ -304,16 +304,20 @@
 </div>
 
 <Card class="mb-6">
-  <div class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-black bg-muted px-4 py-3">
-    <div>
-      <div class="nb-kicker">Filter dashboard</div>
-      <h2 class="mt-1 text-xl">Periode & cakupan</h2>
-    </div>
-    <div class="grid gap-2 sm:grid-cols-5">
-      <div class="min-w-44">
-        <label class="nb-label" for="period">Periode</label>
-        <Select id="period" bind:value={$selectedPeriod} options={periodOptions} placeholder="Pilih periode" />
+  <div class="border-b-app bg-muted px-4 py-3">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <div class="nb-kicker">Filter dashboard</div>
+        <h2 class="mt-1 text-xl">Periode & cakupan</h2>
       </div>
+      <div class="font-mono text-[10px] text-muted-foreground">Pilih bulanan+tahun atau tahunan</div>
+    </div>
+    <div class="mt-3">
+      <PeriodFilter bind:value={$selectedPeriod} />
+    </div>
+  </div>
+  <div class="bg-card px-4 py-3">
+    <div class="grid gap-2 sm:grid-cols-2 xl:grid-cols-4">
       <div class="min-w-48">
         <label class="nb-label" for="category">Kelompok</label>
         <Select id="category" bind:value={filterCategory} options={categoryOptions} placeholder="Pilih kelompok" />
@@ -338,7 +342,7 @@
 
 {#if isSPM && !filterWilayah}
   <Card class="mb-6">
-    <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black bg-card px-4 py-3">
+    <div class="flex flex-wrap items-center justify-between gap-3 border-b-app bg-card px-4 py-3">
       <div>
         <div class="nb-kicker">Performa antar puskesmas/UPTD</div>
         <h2 class="mt-1 text-xl">Capaian per puskesmas</h2>
@@ -353,7 +357,7 @@
 {/if}
 
 <Card>
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black bg-muted px-4 py-3">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b-app bg-muted px-4 py-3">
     <div>
       <div class="nb-kicker">{isSPM ? 'Output SPM' : 'Output kelompok'}</div>
       <h2 class="mt-1 text-xl">{isSPM ? 'Capaian SPM per indikator' : isAll ? 'Capaian semua kelompok' : 'Capaian per kelompok'}</h2>
@@ -404,14 +408,14 @@
         {/if}
       {/snippet}
     </DataTable>
-    <div class="border-t-2 border-black bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
+    <div class="border-t-app bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
       {isSPM ? 'Klik baris untuk melihat sumber angka, cakupan upload, dan performa puskesmas.' : 'Data mengikuti kelompok dan filter yang dipilih; nilai bersumber dari master indikator.'}
     </div>
   {/if}
 </Card>
 
 <Card class="mt-6">
-  <div class="flex flex-wrap items-center justify-between gap-3 border-b-2 border-black bg-card px-4 py-3">
+  <div class="flex flex-wrap items-center justify-between gap-3 border-b-app bg-card px-4 py-3">
     <div>
       <div class="nb-kicker">Laporan turunan IKU/SPM</div>
       <h2 class="mt-1 text-xl">Data Absolut Kabupaten {monthlyYear}</h2>
@@ -432,7 +436,7 @@
   </div>
 
   {#if monthlyError}
-    <div class="border-b-2 border-black bg-destructive px-4 py-2 font-mono text-xs font-bold">{monthlyError}</div>
+    <div class="border-b-app bg-destructive px-4 py-2 font-mono text-xs font-bold">{monthlyError}</div>
   {/if}
   {#if monthlyLoading}
     <div class="flex items-center justify-center py-12"><Spinner label="Memuat laporan bulanan…" /></div>
@@ -458,7 +462,7 @@
         {/if}
       {/snippet}
     </DataTable>
-    <div class="border-t-2 border-black bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
+    <div class="border-t-app bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
       Status bulanan memakai perbandingan jumlah layanan bulan itu dengan target bulanan. Bulan tanpa data ditandai "Belum ada data".
     </div>
   {/if}

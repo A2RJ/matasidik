@@ -1,9 +1,10 @@
 # Rencana Final MATA SIDIK
 
-**Status:** `IMPLEMENTED (inti + UI role)` — Track B/C/D/E, penghapusan `iku_owner`, pengajuan IKU, approval Puskesmas, dan pembatasan tampilan per peran sudah diimplementasikan; sisa diagram WebP/regenerasi dokumentasi.
+**Status:** `IMPLEMENTED (inti + UI role + template final)` — Track B/C/D/E, penghapusan `iku_owner`, pengajuan IKU, approval Puskesmas, pembatasan tampilan per peran, template upload final, preview browser, commit all-or-nothing, grup IKU/tahun, input tahunan, laporan, dan visualisasi sudah diimplementasikan; sisa UAT Dinas, diagram WebP/regenerasi dokumentasi, dan hardening produksi.
 **Tanggal:** 2026-11-19
 **Sumber keputusan:** `Proses Bisnis Mata Sidik.xlsx`, `README.md`, `docs/01`–`docs/04`, `docs/rules.md`, dan keputusan pemilik proyek dalam diskusi.
 **Plan pendukung:** [`05-rencana-bnba-wilayah.md`](05-rencana-bnba-wilayah.md) untuk detail BNBA/sebaran wilayah dan dashboard dinamis.
+**BRD final terbaru (2026-11-25):** [`final-plan-by-template.md`](final-plan-by-template.md) — BRD berbasis `template-upload-contoh.xlsx` dan integrasi `draft-laporan-dinamis`; dokumen ini tetap menjadi catatan riwayat track A–F.
 
 > Dokumen ini adalah **satu sumber urutan pekerjaan**. Jika terjadi konflik dengan `docs/rules.md`, berhenti dan minta keputusan manusia.
 
@@ -15,7 +16,7 @@ Ada lima track pekerjaan:
 
 | Track | Isi | Status |
 | --- | --- | --- |
-| A | BNBA Excel line-level, domisili, sebaran wilayah | **BLOCKED** — template review tersedia di `docs/05` §10.14; menunggu keputusan format/denominator dan file asli |
+| A | BNBA Excel line-level, domisili, sebaran wilayah | **IMPLEMENTED (kontrak final)** — template 16 kolom, preview browser, commit server, scope desa/kecamatan; UAT Dinas belum |
 | B | Dashboard kategori dinamis + CRUD kategori/bidang + preview pemetaan | **SELESAI sebagian besar** |
 | C | Laporan absolut bulanan dari IKU/SPM + target layanan + ekspor | **SELESAI** |
 | D | Tata kelola pengajuan IKU: Operator → Puskesmas → Admin | **IMPLEMENTED** |
@@ -36,6 +37,7 @@ Perubahan role yang sudah dikunci:
 | 1 | Kategori dashboard dinamis, CRUD kategori/bidang, preview pemetaan, filter **Semua**, laporan absolut bulanan + target layanan + ekspor | `docs/04`, `docs/05`, `docs/rules.md`, `docs/schema.md`, README |
 | 2 | Role `pkm_approver`, hapus `iku_owner`, pengajuan IKU, approval Puskesmas, workflow `APPROVE_PKM`, Admin CRUD IKU global | `docs/rules.md` §6/§10, `docs/04` §4, `docs/06`, `docs/schema.md`, README B.4 |
 | 3 | Sidebar/route guard per peran, aksi per peran, panduan per peran, pembersihan label UI, pembatasan endpoint faktor/TL | `docs/rules.md` §10.4, `docs/04` §4.5, `docs/implementation.md` §6.3, README B.4, `docs/05` checklist |
+| 4 | Template upload final 16 kolom, preview browser ExcelJS, hash pratinjau, commit server all-or-nothing, submission tahunan, grup IKU/tahun, overlap check, input tahunan Dinas/Admin, halaman laporan & visualisasi | `docs/final-plan-by-template.md`, README, `docs/06` |
 
 ---
 
@@ -67,6 +69,11 @@ Perubahan role yang sudah dikunci:
 - Template BNBA aggregate menambahkan `kode_kategori` opsional.
 - Badge status capaian dashboard memakai centang hijau / X merah.
 - Perbaikan layout tabel lebar (`nowrap` + scroll horizontal).
+- Template upload final 16 kolom di `frontend/static/templates/template-upload-final.xlsx`; generator `assets/templates/bnba/gen_upload_final.py`.
+- Parser/classifier template final di `backend/internal/ingest`; alias `SRC-*`; grup IKU/tahun; overlap IKU+bulan+desa/kecamatan.
+- Preview browser ExcelJS di `/upload`; hash SHA-256 file dikirim sebagai `preview_hash`; commit divalidasi ulang server dan langsung masuk `APPROVE_PKM`.
+- Form `/input-tahunan` untuk UHH/indikator kabupaten oleh Dinas/Admin; upsert + audit; nilai tahunan dipakai dashboard tahunan.
+- Halaman `/laporan` (matriks bulanan + ekspor XLSX/PDF) dan `/visualisasi` (chart shadcn/LayerChart IKU per puskesmas + peringkat indikator).
 
 ### Sudah diimplementasikan pada batch ini
 

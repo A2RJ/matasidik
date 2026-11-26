@@ -8,19 +8,24 @@ import (
 	"time"
 
 	"matasidik/backend/internal/domain"
+	"matasidik/backend/internal/ingest"
 	"matasidik/backend/internal/repository"
 )
 
 type Worker struct {
-	id     string
-	subs   repository.SubmissionRepository
-	jobs   repository.JobRepository
-	master repository.MasterRepository
-	class  *Classifier
+	id       string
+	subs     repository.SubmissionRepository
+	jobs     repository.JobRepository
+	master   repository.MasterRepository
+	class    *Classifier
+	template *ingest.TemplateClassifier
 }
 
 func New(id string, subs repository.SubmissionRepository, jobs repository.JobRepository, master repository.MasterRepository) *Worker {
-	return &Worker{id: id, subs: subs, jobs: jobs, master: master, class: NewClassifier(master)}
+	return &Worker{
+		id: id, subs: subs, jobs: jobs, master: master,
+		class: NewClassifier(master), template: ingest.NewTemplateClassifier(master),
+	}
 }
 
 func (w *Worker) Run(ctx context.Context) {
@@ -72,6 +77,10 @@ func (w *Worker) process(ctx context.Context, job *domain.Job) error {
 	if err := w.progress(ctx, job.ID, "validasi", 15, nil); err != nil {
 		return err
 	}
+	period, _ := w.master.GetPeriodByID(ctx, sub.PeriodeID)
+	if period != nil && period.Bulan == 0 {
+		return w.processTemplate(ctx, job, sub, file.Path)
+	}
 	raw, err := ParseFile(file.Path)
 	if err != nil {
 		return fmt.Errorf("parse file: %w", err)
@@ -93,6 +102,50 @@ func (w *Worker) process(ctx context.Context, job *domain.Job) error {
 		return err
 	}
 	if err := w.subs.InsertSubmissionRows(ctx, sub.ID, classified.Rows, classified.Values); err != nil {
+		return err
+	}
+	return w.jobs.CompleteJob(ctx, job.ID, progressJSON("selesai", 100, map[string]any{
+		"rows": len(classified.Rows), "matched": matched, "need_review": len(classified.Rows) - matched,
+	}), time.Now().UTC().Format(time.RFC3339))
+}
+
+func (w *Worker) processTemplate(ctx context.Context, job *domain.Job, sub *domain.Submission, path string) error {
+	template, err := ingest.ParseUpload(path)
+	if err != nil {
+		return fmt.Errorf("parse template: %w", err)
+	}
+	if err := w.progress(ctx, job.ID, "klasifikasi", 45, map[string]any{"rows": len(template.Rows)}); err != nil {
+		return err
+	}
+	classified, err := w.template.Classify(ctx, sub, template.Rows)
+	if err != nil {
+		return err
+	}
+	matched := 0
+	for _, row := range classified.Rows {
+		if row.Classification == domain.ClassMatched {
+			matched++
+		}
+	}
+	if matched != len(classified.Rows) || len(classified.Rows) == 0 {
+		return fmt.Errorf("template memiliki %d baris tidak valid; tidak ada data yang disimpan", len(classified.Rows)-matched)
+	}
+	for _, row := range classified.Rows {
+		exists, err := w.subs.HasTemplateOverlap(ctx, row.MatchedLabelID, row.PeriodeID, row.ScopeType, row.ScopeCode, sub.ID)
+		if err != nil {
+			return err
+		}
+		if exists {
+			return fmt.Errorf("data untuk IKU, bulan, dan wilayah pada baris %d sudah ada", row.RowNo)
+		}
+	}
+	if err := w.progress(ctx, job.ID, "simpan", 80, map[string]any{"rows": len(classified.Rows), "matched": matched}); err != nil {
+		return err
+	}
+	if err := w.subs.InsertTemplateRows(ctx, sub.ID, classified.Rows, classified.Values, classified.Groups); err != nil {
+		return err
+	}
+	if err := w.subs.UpdateSubmissionStatus(ctx, sub.ID, domain.StatusDikirim, domain.StepApprovePKM); err != nil {
 		return err
 	}
 	return w.jobs.CompleteJob(ctx, job.ID, progressJSON("selesai", 100, map[string]any{

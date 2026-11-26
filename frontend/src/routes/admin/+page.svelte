@@ -169,8 +169,8 @@
   {/snippet}
 </PageHeader>
 
-{#if error}<div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
-{#if message}<div class="mb-4 border-2 border-black bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
+{#if error}<div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
+{#if message}<div class="mb-4 rounded border-app bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
 
 <div class="mb-4 flex flex-wrap gap-2">
   <Button variant={tab === 'users' ? 'default' : 'outline'} onclick={() => (tab = 'users')}>User ({overview?.users.length ?? 0})</Button>

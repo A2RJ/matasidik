@@ -6,7 +6,10 @@ import {
   Database,
   MessageSquare,
   ScrollText,
-  Users
+  Users,
+  FileSpreadsheet,
+  BarChart3,
+  ClipboardList
 } from '@lucide/svelte';
 
 export const APP_NAME = 'MATA SIDIK';
@@ -15,8 +18,11 @@ export const APP_REGION = 'Kabupaten Sumbawa Barat';
 
 export const NAV_ITEMS: { href: string; label: string; icon: typeof LayoutDashboard; description: string }[] = [
   { href: '/', label: 'Dashboard', icon: LayoutDashboard, description: 'Capaian SPM & IKU' },
+  { href: '/laporan', label: 'Laporan', icon: FileSpreadsheet, description: 'Matriks bulanan & ekspor' },
+  { href: '/visualisasi', label: 'Visualisasi', icon: BarChart3, description: 'Chart IKU & wilayah' },
   { href: '/user-guide', label: 'Panduan', icon: BookOpen, description: 'Tata cara per peran' },
   { href: '/upload', label: 'Upload BNBA', icon: Upload, description: 'Kirim & periksa data' },
+  { href: '/input-tahunan', label: 'Input Tahunan', icon: ClipboardList, description: 'UHH & indikator kabupaten' },
   { href: '/submissions', label: 'Submission', icon: FileText, description: 'Status & keputusan' },
   { href: '/iku-requests', label: 'Pengajuan IKU', icon: FileText, description: 'Ajukan & setujui IKU' },
   { href: '/master', label: 'Master Data', icon: Database, description: 'Indikator, IKU, target' },
@@ -34,7 +40,7 @@ export const PAGE_COPY = {
   upload: {
     title: 'Upload BNBA',
     description:
-      'Unggah berkas BNBA Puskesmas, pantau prosesnya, koreksi IKU pada pratinjau, lalu kirim ke alur persetujuan.'
+      'Pratinjau template final di browser, periksa seluruh baris dan grup IKU/tahun, lalu simpan. Server memvalidasi ulang dan langsung memasukkan submission ke antrean approval Puskesmas.'
   },
   submissions: {
     title: 'Submission',

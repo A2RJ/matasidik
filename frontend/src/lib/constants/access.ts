@@ -12,14 +12,17 @@ export interface RouteAccess {
  * memakai daftar ini agar tidak ada tampilan yang berbeda antar komponen.
  */
 export const ROUTE_ACCESS: RouteAccess[] = [
+  { href: '/laporan', label: 'Laporan', roles: null },
+  { href: '/visualisasi', label: 'Visualisasi', roles: null },
   { href: '/upload', label: 'Upload BNBA', roles: ['pkm_operator', 'pkm_pj', 'admin'] },
+  { href: '/input-tahunan', label: 'Input Tahunan', roles: ['dinas_verifier', 'kabid', 'sekretaris', 'admin'] },
   {
     href: '/submissions',
     label: 'Submission',
     roles: ['pkm_operator', 'pkm_pj', 'pkm_approver', 'dinas_verifier', 'kabid', 'sekretaris', 'pimpinan', 'admin']
   },
   { href: '/iku-requests', label: 'Pengajuan IKU', roles: ['pkm_operator', 'pkm_approver', 'admin'] },
-  { href: '/master', label: 'Master Data', roles: ['kabid', 'sekretaris', 'admin'] },
+  { href: '/master', label: 'Master Data', roles: ['dinas_verifier', 'kabid', 'sekretaris', 'admin'] },
   { href: '/factors', label: 'Faktor & TL', roles: ['kabid', 'sekretaris', 'pimpinan', 'admin'] },
   { href: '/audit', label: 'Jejak Audit', roles: ['pimpinan', 'admin'] },
   { href: '/admin', label: 'Administrasi', roles: ['admin'] }

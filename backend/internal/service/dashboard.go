@@ -331,6 +331,7 @@ func (s *DashboardService) appendLabelCategory(ctx context.Context, category *do
 	if err != nil {
 		return err
 	}
+	annualByLabel, annualByIndicator := s.annualValueMaps(ctx, f.PeriodeID)
 	for _, label := range labels {
 		if label.CategoryID == nil || *label.CategoryID != category.ID {
 			continue
@@ -354,6 +355,23 @@ func (s *DashboardService) appendLabelCategory(ctx context.Context, category *do
 			item.CalculationRunID = v.CalculationRunID
 			item.UpdatedAt = &v.UpdatedAt
 		}
+		if item.Value == nil && (item.ValueStatus == "" || item.ValueStatus == string(domain.ValueNoData)) {
+			if value, ok := annualByLabel[label.ID]; ok {
+				item.Value = &value
+				item.Numerator = &value
+				item.ValueStatus = string(domain.ValueComplete)
+			} else {
+				links, _ := s.master.ListIndicatorLabelsForLabel(ctx, label.ID)
+				for _, link := range links {
+					if value, ok := annualByIndicator[link.IndikatorID]; ok {
+						item.Value = &value
+						item.Numerator = &value
+						item.ValueStatus = string(domain.ValueComplete)
+						break
+					}
+				}
+			}
+		}
 		item.DisplayStatus = displayStatus(item)
 		if item.Value != nil && item.Target > 0 {
 			gap := *item.Value - item.Target
@@ -365,6 +383,39 @@ func (s *DashboardService) appendLabelCategory(ctx context.Context, category *do
 		result.Items = append(result.Items, item)
 	}
 	return nil
+}
+
+func (s *DashboardService) annualValueMaps(ctx context.Context, periodeID string) (map[string]float64, map[string]float64) {
+	byLabel := map[string]float64{}
+	byIndicator := map[string]float64{}
+	period, err := s.master.GetPeriodByID(ctx, periodeID)
+	if err != nil || period.Bulan != 0 {
+		return byLabel, byIndicator
+	}
+	wilayah, err := s.master.ListWilayah(ctx)
+	if err != nil {
+		return byLabel, byIndicator
+	}
+	scopeID := ""
+	for _, w := range wilayah {
+		if w.Level == "kabupaten" {
+			scopeID = w.ID
+			break
+		}
+	}
+	rows, err := s.master.ListCapaianTahunan(ctx, period.Tahun, "KABUPATEN", scopeID)
+	if err != nil {
+		return byLabel, byIndicator
+	}
+	for _, row := range rows {
+		if row.LabelID != nil {
+			byLabel[*row.LabelID] = row.Nilai
+		}
+		if row.IndikatorID != nil {
+			byIndicator[*row.IndikatorID] = row.Nilai
+		}
+	}
+	return byLabel, byIndicator
 }
 
 func (s *DashboardService) ownerCategory(ctx context.Context, category *domain.DashboardCategory, f domain.DashboardFilter, indicatorTargets map[string]float64, result *domain.DashboardCategoryResult) (*domain.DashboardCategoryResult, error) {

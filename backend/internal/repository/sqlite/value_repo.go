@@ -39,6 +39,21 @@ func (s *Store) ListFinalIndicatorValuesForScope(ctx context.Context, periodeID,
 	return out, err
 }
 
+func (s *Store) ListFinalIndicatorValuesForYear(ctx context.Context, tahun int) ([]domain.IndicatorValue, error) {
+	var out []domain.IndicatorValue
+	err := s.db.SelectContext(ctx, &out, `SELECT iv.id, iv.submission_row_id, iv.indikator_id, iv.periode_id, iv.faskes_id,
+		iv.scope_type, iv.scope_id, iv.numerator, iv.denominator, iv.value, iv.status,
+		iv.data_version, iv.created_at, i.tipe_nilai, i.satuan
+		FROM indicator_value iv
+		JOIN indikator i ON i.id = iv.indikator_id
+		JOIN submission_row sr ON sr.id = iv.submission_row_id
+		JOIN submission s ON s.id = sr.submission_id
+		JOIN periode p ON p.id = iv.periode_id
+		WHERE s.status = 'final' AND p.tahun = ?
+		ORDER BY iv.created_at`, tahun)
+	return out, err
+}
+
 func (s *Store) GetIKUValue(ctx context.Context, labelID, periodeID, scopeType, scopeID string) (*domain.IKUValue, error) {
 	var out domain.IKUValue
 	err := s.db.GetContext(ctx, &out, `SELECT v.id, v.label_id, v.periode_id, v.scope_type, v.scope_id,
@@ -192,6 +207,15 @@ func (s *Store) ListFinalFileHashes(ctx context.Context, periodeID, scopeType, s
 	q += ` ORDER BY s.file_hash`
 	var out []string
 	err := s.db.SelectContext(ctx, &out, q, args...)
+	return out, err
+}
+
+func (s *Store) ListFinalFileHashesForYear(ctx context.Context, tahun int) ([]string, error) {
+	var out []string
+	err := s.db.SelectContext(ctx, &out, `SELECT DISTINCT s.file_hash FROM submission s
+		JOIN periode p ON p.id = s.periode_id
+		WHERE s.status = 'final' AND p.tahun = ?
+		ORDER BY s.file_hash`, tahun)
 	return out, err
 }
 

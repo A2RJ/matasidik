@@ -11,19 +11,19 @@
 
   const tones: Record<Tone, string> = {
     neutral: 'bg-muted text-muted-foreground',
-    info: 'bg-secondary text-secondary-foreground',
-    success: 'bg-success text-success-foreground',
-    warning: 'bg-warning text-warning-foreground',
-    danger: 'bg-destructive text-destructive-foreground',
+    info: 'bg-info-surface text-info-text',
+    success: 'bg-success-surface text-success-text',
+    warning: 'bg-warning-surface text-warning-text',
+    danger: 'bg-destructive-surface text-destructive-text',
     final: 'bg-primary text-primary-foreground',
-    dark: 'bg-black text-white',
-    slate: 'bg-slate-200 text-slate-700'
+    dark: 'bg-inverted text-inverted-foreground',
+    slate: 'bg-muted text-muted-foreground'
   };
 </script>
 
 <span
   class={cn(
-    'inline-flex items-center border-2 border-black px-2 py-0.5 font-mono text-[10px] font-bold uppercase tracking-[0.06em]',
+    'app-badge inline-flex items-center rounded border-app px-2 py-0.5',
     tones[tone],
     className
   )}

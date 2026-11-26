@@ -7,6 +7,8 @@
 > Diagram tabel, kolom, dan relasi: [`../assets/diagrams/schema-db.webp`](../assets/diagrams/schema-db.webp) · sumber HTML: [`../assets/diagrams/schema-db.html`](../assets/diagrams/schema-db.html) · generator: [`../assets/diagrams/gen-schema.py`](../assets/diagrams/gen-schema.py).
 >
 > **Catatan:** diagram `schema-db` belum diregenerasi setelah penambahan `dashboard_category`, `label.category_id`, `bidang.jenis`, `indikator.pj_timker_id`, `indikator.tipe_nilai`, periode tahunan (`bulan = 0`), dan tabel `iku_change_*`; generator sudah diperbarui sebagian, WebP menunggu build ulang.
+>
+> **Pembaruan 2026-11-26 (template final):** migrasi `012`–`015` menambahkan `submission.preview_hash`/`tahun`, `submission_row.periode_id`/`iku_group_id`/kolom provenance, `indicator_value.iku_group_id`, serta tabel `submission_iku_group`, `indikator_alias`, dan `template_version`, plus indeks unik parsial `ux_submission_row_month_scope` untuk mencegah overlap IKU+bulan+desa/kecamatan. Satu submission dapat berisi banyak baris bulanan; total tahunan dibentuk dari grup IKU/tahun.
 
 ## 1. Prinsip
 

@@ -264,10 +264,42 @@ func (s *Store) GetIndicatorByKode(ctx context.Context, kode string) (*domain.In
 	return &out, err
 }
 
+func (s *Store) GetTemplateVersionByKode(ctx context.Context, kode string) (*domain.TemplateVersion, error) {
+	var out domain.TemplateVersion
+	err := s.db.GetContext(ctx, &out, `SELECT id, kode, checksum, schema_json, master_release_id, aktif, created_at
+		FROM template_version WHERE kode = ? AND aktif = 1`, kode)
+	if err == sql.ErrNoRows {
+		return nil, domain.NotFound("versi template")
+	}
+	return &out, err
+}
+
+func (s *Store) GetIndicatorByAlias(ctx context.Context, alias string) (*domain.Indikator, error) {
+	var out domain.Indikator
+	err := s.db.GetContext(ctx, &out, `SELECT i.id, i.kode, i.nama, i.satuan, i.tipe_nilai, i.definisi,
+		i.numerator_label, i.denominator_label, i.sifat_input, i.frekuensi, i.pj_bidang_id,
+		i.pj_timker_id, COALESCE(t.nama, i.pj_timker) AS pj_timker, i.aktif
+		FROM indikator i
+		JOIN indikator_alias a ON a.indikator_id = i.id
+		LEFT JOIN bidang t ON t.id = i.pj_timker_id
+		WHERE a.alias = ? AND a.aktif = 1 AND i.aktif = 1`, alias)
+	if err == sql.ErrNoRows {
+		return nil, domain.NotFound("indikator")
+	}
+	return &out, err
+}
+
 func (s *Store) ListIndicatorLabels(ctx context.Context, indikatorID string) ([]domain.IndikatorLabel, error) {
 	var out []domain.IndikatorLabel
 	err := s.db.SelectContext(ctx, &out, `SELECT indikator_id, label_id, bobot, is_primary
 		FROM indikator_label WHERE indikator_id = ?`, indikatorID)
+	return out, err
+}
+
+func (s *Store) ListIndicatorAliases(ctx context.Context) ([]domain.IndikatorAlias, error) {
+	var out []domain.IndikatorAlias
+	err := s.db.SelectContext(ctx, &out, `SELECT alias, indikator_id
+		FROM indikator_alias WHERE aktif = 1 ORDER BY alias`)
 	return out, err
 }
 

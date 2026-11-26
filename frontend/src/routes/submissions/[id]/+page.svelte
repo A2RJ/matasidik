@@ -1,5 +1,6 @@
 <script lang="ts">
   import { page } from '$app/stores';
+  import { goto } from '$app/navigation';
   import { api } from '$lib/api/client';
   import { currentActor } from '$lib/stores/session';
   import PageHeader from '$lib/components/ui/page-header.svelte';
@@ -18,7 +19,7 @@
     WORKFLOW_STEP_LABELS
   } from '$lib/constants/enums';
   import type { SubmissionDetail } from '$lib/types';
-  import { ArrowLeft, CheckCircle2, RotateCcw, Download, Send, ShieldCheck } from '@lucide/svelte';
+  import { ArrowLeft, CheckCircle2, RotateCcw, Download, Send, ShieldCheck, Trash2 } from '@lucide/svelte';
 
   let detail = $state<SubmissionDetail | null>(null);
   let loading = $state(true);
@@ -37,12 +38,20 @@
       !!actor &&
       (actor.id === submission.uploader_id || actor.role === 'admin')
   );
+  let canDelete = $derived(
+    !!submission &&
+      !!actor &&
+      (actor.id === submission.uploader_id || actor.role === 'admin') &&
+      (['draf', 'dikembalikan_petugas', 'dikembalikan_verifikator'].includes(submission.status) ||
+        (submission.status === 'dikirim' && submission.step === 'APPROVE_PKM'))
+  );
   let canApprovePKM = $derived(
     !!submission &&
       submission.status === 'dikirim' &&
       submission.step === 'APPROVE_PKM' &&
       !!actor &&
-      actor.role === 'pkm_approver'
+      actor.role === 'pkm_approver' &&
+      actor.faskes_id === submission.faskes_id
   );
   let canVerify = $derived(
     !!submission &&
@@ -99,6 +108,20 @@
     }
   }
 
+  async function remove() {
+    if (!detail) return;
+    if (!window.confirm(`Hapus pengajuan ${detail.submission.kode}? Tindakan ini tidak dapat dibatalkan.`)) return;
+    processing = true;
+    error = '';
+    try {
+      await api.deleteSubmission(detail.submission.id);
+      await goto('/submissions');
+    } catch (err) {
+      error = err instanceof Error ? err.message : 'Gagal menghapus pengajuan.';
+      processing = false;
+    }
+  }
+
   async function submit() {
     if (!detail) return;
     processing = true;
@@ -143,7 +166,7 @@
   description={submission ? `${submission.faskes_nama} · ${submission.periode_kode} · ${submission.uploader_nama}` : 'Memuat…'}
 >
   {#snippet actions()}
-    <a href="/submissions" class="inline-flex h-10 items-center gap-2 border-2 border-black bg-card px-4 font-mono text-xs font-bold uppercase shadow-nbsm">
+    <a href="/submissions" class="inline-flex h-10 items-center gap-2 rounded border-app bg-card px-4 font-mono text-xs font-bold uppercase shadow-nbsm">
       <ArrowLeft size={14} /> Kembali
     </a>
     {#if canSubmit}
@@ -155,18 +178,21 @@
       <Button variant="success" onclick={() => openDecision('approve')}><CheckCircle2 size={14} /> Setujui</Button>
       <Button variant="destructive" onclick={() => openDecision('return')}><RotateCcw size={14} /> Kembalikan</Button>
     {/if}
+    {#if canDelete}
+      <Button variant="destructive" disabled={processing} onclick={remove}><Trash2 size={14} /> Hapus</Button>
+    {/if}
   {/snippet}
 </PageHeader>
 
-{#if error}<div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
-{#if message}<div class="mb-4 border-2 border-black bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
+{#if error}<div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
+{#if message}<div class="mb-4 rounded border-app bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
 
 {#if loading}
   <div class="flex items-center justify-center py-20"><Spinner label="Memuat submission…" /></div>
 {:else if detail}
   <div class="mb-4 grid gap-3 lg:grid-cols-[1fr_340px]">
     <Card>
-      <div class="border-b-2 border-black bg-muted px-4 py-3">
+      <div class="border-b-app bg-muted px-4 py-3">
         <div class="nb-kicker">Status alur</div>
         <div class="mt-1 flex flex-wrap items-center gap-2">
           <StatusBadge kind="submission" value={detail.submission.status} />
@@ -175,6 +201,15 @@
         </div>
       </div>
       <div class="p-4">
+        {#if detail.submission.status !== 'final'}
+          <div class="mb-3 rounded border-app bg-warning px-3 py-2 font-mono text-[10px] font-bold">
+            Data belum tampil di dashboard sampai submission berstatus FINAL.
+          </div>
+        {:else}
+          <div class="mb-3 rounded border-app bg-success px-3 py-2 font-mono text-[10px] font-bold">
+            Submission final. Nilai sudah dihitung dan tampil di dashboard sesuai periode/scope.
+          </div>
+        {/if}
         <ProgressSteps
           steps={[
             { key: 'DRAFT_PKM', label: 'Draf PKM' },
@@ -195,7 +230,7 @@
     </Card>
 
     <Card>
-      <div class="border-b-2 border-black bg-secondary px-4 py-3">
+      <div class="border-b-app bg-secondary px-4 py-3">
         <div class="nb-kicker">Aksi</div>
         <h2 class="mt-1 text-lg">Keputusan</h2>
       </div>
@@ -214,7 +249,7 @@
           </Button>
         {/if}
         {#if !canSubmit && !canApprovePKM && !canVerify && !canValidate}
-          <div class="border-2 border-dashed border-black/40 bg-muted p-3 font-mono text-[10px]">
+          <div class="rounded border-app border-dashed bg-muted p-3 font-mono text-[10px]">
             Tidak ada tindakan untuk akun Anda pada tahap ini.
           </div>
         {/if}
@@ -226,7 +261,7 @@
   </div>
 
   <Card class="mb-4">
-    <div class="border-b-2 border-black bg-muted px-4 py-3">
+    <div class="border-b-app bg-muted px-4 py-3">
       <div class="nb-kicker">Rincian baris</div>
       <h2 class="mt-1 text-xl">Baris data yang terbaca</h2>
     </div>
@@ -254,7 +289,7 @@
 
   <div class="grid gap-4 lg:grid-cols-2">
     <Card>
-      <div class="border-b-2 border-black bg-secondary px-4 py-3">
+      <div class="border-b-app bg-secondary px-4 py-3">
         <div class="nb-kicker">Timeline</div>
         <h2 class="mt-1 text-xl">Keputusan & catatan</h2>
       </div>
@@ -263,7 +298,7 @@
           <div class="text-sm text-muted-foreground">Belum ada review.</div>
         {:else}
           {#each detail.reviews as review (review.id)}
-            <div class="border-2 border-black bg-card p-3">
+            <div class="rounded border-app bg-card p-3">
               <div class="flex flex-wrap items-center justify-between gap-2">
                 <div class="font-mono text-[10px] font-bold uppercase">{WORKFLOW_STEP_LABELS[review.step] ?? review.step} · {REVIEW_ACTION_LABELS[review.action] ?? review.action}</div>
                 <div class="font-mono text-[10px] text-muted-foreground">{formatDateTime(review.created_at)}</div>
@@ -277,13 +312,13 @@
     </Card>
 
     <Card>
-      <div class="border-b-2 border-black bg-muted px-4 py-3">
+      <div class="border-b-app bg-muted px-4 py-3">
         <div class="nb-kicker">Revisi</div>
         <h2 class="mt-1 text-xl">Riwayat berkas</h2>
       </div>
       <div class="space-y-2 p-4">
         {#each detail.revisions as revision (revision.id)}
-          <div class="flex items-center justify-between border-2 border-black bg-card px-3 py-2 font-mono text-xs">
+          <div class="flex items-center justify-between rounded border-app bg-card px-3 py-2 font-mono text-xs">
             <span>Revisi {revision.revision_no}</span>
             <span class="text-muted-foreground">{formatDateTime(revision.created_at)}</span>
           </div>

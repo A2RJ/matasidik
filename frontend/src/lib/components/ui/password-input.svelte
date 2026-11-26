@@ -38,7 +38,7 @@
   />
   <button
     type="button"
-    class="absolute right-1.5 top-1/2 flex h-8 w-9 -translate-y-1/2 items-center justify-center border-2 border-black bg-card disabled:opacity-50"
+    class="absolute right-1.5 top-1/2 flex h-8 w-9 -translate-y-1/2 items-center justify-center rounded border-app bg-card disabled:opacity-50"
     onclick={() => (visible = !visible)}
     {disabled}
     aria-label={visible ? 'Sembunyikan password' : 'Tampilkan password'}

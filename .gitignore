@@ -10,3 +10,5 @@ frontend/.vite/
 .DS_Store
 *.log
 shutdown.sh
+draft-laporan-dinamis/node_modules/
+draft-laporan-dinamis/dist/

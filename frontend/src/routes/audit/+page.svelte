@@ -66,10 +66,10 @@
   {/snippet}
 </PageHeader>
 
-{#if error}<div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
+{#if error}<div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
 
 <Card>
-  <div class="flex flex-wrap items-end justify-between gap-3 border-b-2 border-black bg-muted px-4 py-3">
+  <div class="flex flex-wrap items-end justify-between gap-3 border-b-app bg-muted px-4 py-3">
     <div>
       <div class="nb-kicker">Jejak keputusan</div>
       <h2 class="mt-1 text-xl">Riwayat keputusan</h2>

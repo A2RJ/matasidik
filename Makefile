@@ -1,4 +1,4 @@
-.PHONY: api worker worker-once frontend-install frontend-dev frontend-build build test check reset
+.PHONY: api worker worker-once frontend-install frontend-dev frontend-build build test check import-master gen-template reset
 
 api:
 	cd backend && APP_WORKER_INLINE=true go run ./cmd/api
@@ -24,6 +24,12 @@ test:
 check:
 	cd backend && go vet ./...
 	cd frontend && npm run check
+
+import-master:
+	cd backend && go run ./cmd/importmaster -draft ../draft-laporan-dinamis/src/lib/data/indicators.json -db data/matasidik.db -data data
+
+gen-template:
+	python3 assets/templates/bnba/gen_upload_final.py
 
 reset:
 	rm -rf backend/data

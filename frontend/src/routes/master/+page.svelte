@@ -521,7 +521,7 @@
     {:else if activeTab === 'labels'}
       {#if canMaster}
         <Button onclick={() => openLabel()}><Plus size={14} /> IKU Global</Button>
-        <a href="/iku-requests" class="inline-flex h-10 items-center gap-2 border-2 border-black bg-card px-4 font-mono text-xs font-bold uppercase shadow-nbsm">
+        <a href="/iku-requests" class="inline-flex h-10 items-center gap-2 rounded border-app bg-card px-4 font-mono text-xs font-bold uppercase shadow-nbsm">
           Pengajuan IKU
         </a>
       {/if}
@@ -547,8 +547,8 @@
   {/snippet}
 </PageHeader>
 
-{#if error}<div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
-{#if message}<div class="mb-4 border-2 border-black bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
+{#if error}<div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
+{#if message}<div class="mb-4 rounded border-app bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
 
 <div class="mb-4 flex flex-wrap gap-2">
   <Button variant={activeTab === 'indicators' ? 'default' : 'outline'} onclick={() => (activeTab = 'indicators')}><Database size={14} /> Indikator ({indicators.length})</Button>
@@ -562,7 +562,7 @@
 </div>
 
 {#if activeTab === 'baselines'}
-  <div class="mb-4 flex flex-wrap items-end gap-3 border-2 border-black bg-card p-3 shadow-nbsm">
+  <div class="mb-4 flex flex-wrap items-end gap-3 rounded border-app bg-card p-3 shadow-nbsm">
     <div class="w-32">
       <label class="nb-label" for="baseline-year">Tahun capaian</label>
       <Input id="baseline-year" type="number" bind:value={baselineYear} />
@@ -620,7 +620,7 @@
         {/if}
       {/snippet}
     </DataTable>
-    <div class="border-t-2 border-black bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
+    <div class="border-t-app bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
       Pratinjau pemetaan indikator ke label/kategori dan PJ. Label Indikator berasal dari label/kategori; Bidang dan Timker berasal dari kolom PJ, bukan dari label.
     </div>
   {:else if activeTab === 'labels'}
@@ -694,7 +694,7 @@
         {/if}
       {/snippet}
     </DataTable>
-    <div class="border-t-2 border-black bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
+    <div class="border-t-app bg-card px-4 py-2 font-mono text-[10px] text-muted-foreground">
       Mapping aktif menentukan puskesmas domisili untuk agregasi nilai desa. Perubahan mapping menutup versi lama dan menyimpan versi baru.
     </div>
   {:else if activeTab === 'targets'}

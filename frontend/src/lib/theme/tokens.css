@@ -1,0 +1,460 @@
+/*
+ * MATA SIDIK theme tokens.
+ *
+ * Theme 1 (Klasik / neobrutalism) preserves the previous visual values.
+ * Theme 2 (Netral) adapts Astryx Neutral token values from
+ * @astryxdesign/theme-neutral@0.7.17 (MIT, Copyright Meta Platforms, Inc.
+ * and affiliates). Only token values and visual rules are used; no React or
+ * Astryx component runtime is bundled.
+ *
+ * Light/dark values are pre-resolved into [data-mode] blocks so the app does
+ * not depend on CSS light-dark()/color-scheme support.
+ */
+
+:root,
+[data-theme='neobrutalism'] {
+  --app-bg: #fdf6e3;
+  --app-surface: #fffdf5;
+  --app-card: #fffdf5;
+  --app-muted: #f1e9d2;
+  --app-text: #111111;
+  --app-text-muted: #5c5545;
+  --app-text-disabled: #8a8374;
+  --app-border: #111111;
+  --app-border-subtle: rgb(17 17 17 / 0.2);
+  --app-border-strong: #111111;
+  --app-empty-border: rgb(17 17 17 / 0.4);
+
+  --app-primary: #ffdb33;
+  --app-primary-contrast: #111111;
+  --app-primary-soft: rgb(255 219 51 / 0.2);
+  --app-secondary: #90a8ff;
+  --app-secondary-contrast: #111111;
+  --app-info: #90a8ff;
+  --app-info-surface: #90a8ff;
+  --app-info-text: #111111;
+  --app-info-contrast: #111111;
+  --app-success: #b8ff9f;
+  --app-success-surface: #b8ff9f;
+  --app-success-text: #111111;
+  --app-success-contrast: #111111;
+  --app-warning: #ffd166;
+  --app-warning-surface: #ffd166;
+  --app-warning-text: #111111;
+  --app-warning-contrast: #111111;
+  --app-danger: #ff7a7a;
+  --app-danger-surface: #ff7a7a;
+  --app-danger-text: #111111;
+  --app-danger-contrast: #111111;
+  --app-inverted: #111111;
+  --app-inverted-foreground: #ffffff;
+  --app-overlay: rgb(17 17 17 / 0.72);
+  --app-overlay-soft: rgb(17 17 17 / 0.35);
+  --app-selection-bg: #ffdb33;
+  --app-selection-text: #111111;
+
+  --app-focus-width: 3px;
+  --app-focus-color: #111111;
+  --app-focus-offset: 2px;
+
+  --app-radius-control: 0px;
+  --app-radius-card: 0px;
+  --app-radius-page: 8px;
+  --app-radius-badge: 0px;
+  --app-border-width: 2px;
+
+  --app-card-shadow: 4px 4px 0 #111111;
+  --app-control-shadow: 2px 2px 0 #111111;
+  --app-raised-shadow: 8px 8px 0 #111111;
+  --app-modal-shadow: 8px 8px 0 #111111;
+  --app-control-focus-shadow: 4px 4px 0 #111111;
+
+  --app-control-height: 2.5rem;
+  --app-control-bg: #ffffff;
+  --app-control-border: #111111;
+  --app-control-border-hover: #111111;
+  --app-control-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --app-control-font-size: 0.875rem;
+
+  --app-font-body: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --app-font-heading: 'Space Grotesk Variable', ui-sans-serif, system-ui, sans-serif;
+  --app-font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --app-font-code: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --app-heading-weight: 700;
+  --app-heading-tracking: -0.025em;
+  --app-label-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --app-label-size: 10px;
+  --app-label-weight: 700;
+  --app-label-transform: uppercase;
+  --app-label-tracking: 0.12em;
+  --app-kicker-size: 10px;
+  --app-kicker-weight: 700;
+  --app-button-size: 0.75rem;
+  --app-button-weight: 700;
+  --app-button-transform: uppercase;
+  --app-button-tracking: 0.08em;
+  --app-hover-shift: 0px;
+
+  --app-body-image: linear-gradient(to right, rgb(17 17 17 / 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgb(17 17 17 / 0.055) 1px, transparent 1px);
+  --app-body-size: 28px 28px;
+
+  --app-table-font: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  --app-table-size: 12px;
+  --app-table-header-size: 10px;
+  --app-table-header-weight: 700;
+  --app-table-header-transform: uppercase;
+  --app-table-header-tracking: 0.08em;
+  --app-table-header-bg: #f1e9d2;
+  --app-table-header-border: 2px solid #111111;
+  --app-table-row-border: 1px solid rgb(17 17 17 / 0.2);
+  --app-table-hover: rgb(255 219 51 / 0.2);
+
+  --app-sidebar-active-bg: #ffdb33;
+  --app-sidebar-active-text: #111111;
+  --app-sidebar-active-border: #111111;
+  --app-sidebar-hover-bg: #ffdb33;
+  --app-sidebar-hover-text: #111111;
+  --app-sidebar-hover-border: #111111;
+  --app-sidebar-radius: 0px;
+  --app-sidebar-shadow: 2px 2px 0 #111111;
+
+  --app-brand-bg: #ffdb33;
+  --app-brand-text: #111111;
+  --app-brand-border: #111111;
+
+  --app-stat-primary-bg: #ffdb33;
+  --app-stat-primary-text: #111111;
+  --app-stat-secondary-bg: #90a8ff;
+  --app-stat-secondary-text: #111111;
+  --app-stat-success-bg: #b8ff9f;
+  --app-stat-success-text: #111111;
+  --app-stat-warning-bg: #ffd166;
+  --app-stat-warning-text: #111111;
+  --app-stat-danger-bg: #ff7a7a;
+  --app-stat-danger-text: #111111;
+  --app-stat-muted-bg: #f1e9d2;
+  --app-stat-muted-text: #5c5545;
+
+  --app-data-1: #ffdb33;
+  --app-data-2: #90a8ff;
+  --app-data-3: #ff90e8;
+  --app-data-4: #b8ff9f;
+  --app-data-5: #ffb86b;
+  --app-data-6: #ff7a7a;
+  --app-data-7: #c4b5fd;
+  --app-data-8: #7dd3fc;
+  --app-data-9: #f0abfc;
+  --app-data-10: #86efac;
+  --app-data-empty: #f1e9d2;
+  --app-data-grid: #111111;
+  --app-data-axis: #5c5545;
+  --app-data-label: #111111;
+
+  --app-dialog-backdrop: rgb(17 17 17 / 0.72);
+  --app-scroll-thumb: #111111;
+  --app-scroll-track: transparent;
+}
+
+[data-theme='astryx'][data-mode='light'] {
+  --app-bg: #f1f1f1;
+  --app-surface: #ffffff;
+  --app-card: #ffffff;
+  --app-muted: #f1f1f1;
+  --app-text: #000000;
+  --app-text-muted: #474747;
+  --app-text-disabled: #919191;
+  --app-border: #00000014;
+  --app-border-subtle: #00000014;
+  --app-border-strong: #d4d4d4;
+  --app-empty-border: #d4d4d4;
+
+  --app-primary: #0074e2;
+  --app-primary-contrast: #ffffff;
+  --app-primary-soft: #b9d7ff;
+  --app-secondary: #fae19e;
+  --app-secondary-contrast: #4b3900;
+  --app-info: #0074e2;
+  --app-info-surface: #b9d7ff;
+  --app-info-text: #003978;
+  --app-info-contrast: #ffffff;
+  --app-success: #198100;
+  --app-success-surface: #bce0bb;
+  --app-success-text: #00490b;
+  --app-success-contrast: #ffffff;
+  --app-warning: #ffce2f;
+  --app-warning-surface: #fae19e;
+  --app-warning-text: #6b5200;
+  --app-warning-contrast: #111111;
+  --app-danger: #c9303a;
+  --app-danger-surface: #ffc4be;
+  --app-danger-text: #c0262c;
+  --app-danger-contrast: #ffffff;
+  --app-inverted: #0a1317;
+  --app-inverted-foreground: #ffffff;
+  --app-overlay: #00000080;
+  --app-overlay-soft: rgb(0 0 0 / 0.4);
+  --app-selection-bg: #b9d7ff;
+  --app-selection-text: #003978;
+
+  --app-focus-width: 2px;
+  --app-focus-color: #0074e2;
+  --app-focus-offset: 3px;
+
+  --app-radius-control: 10px;
+  --app-radius-card: 12px;
+  --app-radius-page: 28px;
+  --app-radius-badge: 9999px;
+  --app-border-width: 1px;
+
+  --app-card-shadow: var(--shadow-low);
+  --app-control-shadow: none;
+  --app-raised-shadow: var(--shadow-med);
+  --app-modal-shadow: var(--shadow-high);
+  --app-control-focus-shadow: none;
+
+  --app-control-height: 2.25rem;
+  --app-control-bg: #ffffff;
+  --app-control-border: #8f8f8f;
+  --app-control-border-hover: #6b6b6b;
+  --app-control-font: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-control-font-size: 0.875rem;
+
+  --app-font-body: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-heading: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-mono: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-code: ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --app-heading-weight: 600;
+  --app-heading-tracking: 0;
+  --app-label-font: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-label-size: 0.8125rem;
+  --app-label-weight: 500;
+  --app-label-transform: none;
+  --app-label-tracking: 0;
+  --app-kicker-size: 0.75rem;
+  --app-kicker-weight: 500;
+  --app-button-size: 0.875rem;
+  --app-button-weight: 500;
+  --app-button-transform: none;
+  --app-button-tracking: 0;
+  --app-hover-shift: 0px;
+
+  --app-body-image: none;
+  --app-body-size: auto;
+
+  --app-table-font: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-table-size: 0.8125rem;
+  --app-table-header-size: 0.75rem;
+  --app-table-header-weight: 500;
+  --app-table-header-transform: none;
+  --app-table-header-tracking: 0;
+  --app-table-header-bg: #f1f1f1;
+  --app-table-header-border: 1px solid #00000014;
+  --app-table-row-border: 1px solid #00000014;
+  --app-table-hover: rgb(0 0 0 / 0.05);
+
+  --app-sidebar-active-bg: #0074e2;
+  --app-sidebar-active-text: #ffffff;
+  --app-sidebar-active-border: #0074e2;
+  --app-sidebar-hover-bg: #b9d7ff;
+  --app-sidebar-hover-text: #003978;
+  --app-sidebar-hover-border: #b9d7ff;
+  --app-sidebar-radius: 8px;
+  --app-sidebar-shadow: none;
+
+  --app-brand-bg: #0074e2;
+  --app-brand-text: #ffffff;
+  --app-brand-border: #0074e2;
+
+  --app-stat-primary-bg: #b9d7ff;
+  --app-stat-primary-text: #003978;
+  --app-stat-secondary-bg: #fae19e;
+  --app-stat-secondary-text: #4b3900;
+  --app-stat-success-bg: #bce0bb;
+  --app-stat-success-text: #00490b;
+  --app-stat-warning-bg: #fae19e;
+  --app-stat-warning-text: #6b5200;
+  --app-stat-danger-bg: #ffc4be;
+  --app-stat-danger-text: #c0262c;
+  --app-stat-muted-bg: #f1f1f1;
+  --app-stat-muted-text: #474747;
+
+  --app-data-1: #0171e3;
+  --app-data-2: #eb6e00;
+  --app-data-3: #6b1efd;
+  --app-data-4: #0b991f;
+  --app-data-5: #f351c0;
+  --app-data-6: #0171a4;
+  --app-data-7: #f5394f;
+  --app-data-8: #08a3a3;
+  --app-data-9: #965e03;
+  --app-data-10: #6f8aff;
+  --app-data-empty: #f1f1f1;
+  --app-data-grid: #00000014;
+  --app-data-axis: #474747;
+  --app-data-label: #000000;
+
+  --app-dialog-backdrop: #00000080;
+  --app-scroll-thumb: #d4d4d4;
+  --app-scroll-track: transparent;
+}
+
+[data-theme='astryx'][data-mode='dark'] {
+  --app-bg: #1b1b1b;
+  --app-surface: #262626;
+  --app-card: #1b1b1b;
+  --app-muted: #1b1b1b;
+  --app-text: #ffffff;
+  --app-text-muted: #9e9e9e;
+  --app-text-disabled: #525252;
+  --app-border: #ffffff1a;
+  --app-border-subtle: #ffffff1a;
+  --app-border-strong: #525252;
+  --app-empty-border: #525252;
+
+  --app-primary: #6d9cfe;
+  --app-primary-contrast: #111111;
+  --app-primary-soft: #253c5a;
+  --app-secondary: #453a1c;
+  --app-secondary-contrast: #eec448;
+  --app-info: #6d9cfe;
+  --app-info-surface: #253c5a;
+  --app-info-text: #a1caff;
+  --app-info-contrast: #111111;
+  --app-success: #64af4c;
+  --app-success-surface: #90ca903d;
+  --app-success-text: #90ca90;
+  --app-success-contrast: #111111;
+  --app-warning: #ffce2f;
+  --app-warning-surface: #e2b6233d;
+  --app-warning-text: #eec448;
+  --app-warning-contrast: #111111;
+  --app-danger: #ff705d;
+  --app-danger-surface: #ff98903d;
+  --app-danger-text: #ffaea7;
+  --app-danger-contrast: #111111;
+  --app-inverted: #ffffff;
+  --app-inverted-foreground: #111111;
+  --app-overlay: #000000cc;
+  --app-overlay-soft: rgb(0 0 0 / 0.6);
+  --app-selection-bg: #253c5a;
+  --app-selection-text: #a1caff;
+
+  --app-focus-width: 2px;
+  --app-focus-color: #6d9cfe;
+  --app-focus-offset: 3px;
+
+  --app-radius-control: 10px;
+  --app-radius-card: 12px;
+  --app-radius-page: 28px;
+  --app-radius-badge: 9999px;
+  --app-border-width: 1px;
+
+  --app-card-shadow: var(--shadow-low);
+  --app-control-shadow: none;
+  --app-raised-shadow: var(--shadow-med);
+  --app-modal-shadow: var(--shadow-high);
+  --app-control-focus-shadow: none;
+
+  --app-control-height: 2.25rem;
+  --app-control-bg: #262626;
+  --app-control-border: #7a7a7a;
+  --app-control-border-hover: #a3a3a3;
+  --app-control-font: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-control-font-size: 0.875rem;
+
+  --app-font-body: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-heading: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-mono: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-font-code: ui-monospace, 'SF Mono', Monaco, Consolas, 'Liberation Mono', 'Courier New', monospace;
+  --app-heading-weight: 600;
+  --app-heading-tracking: 0;
+  --app-label-font: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-label-size: 0.8125rem;
+  --app-label-weight: 500;
+  --app-label-transform: none;
+  --app-label-tracking: 0;
+  --app-kicker-size: 0.75rem;
+  --app-kicker-weight: 500;
+  --app-button-size: 0.875rem;
+  --app-button-weight: 500;
+  --app-button-transform: none;
+  --app-button-tracking: 0;
+  --app-hover-shift: 0px;
+
+  --app-body-image: none;
+  --app-body-size: auto;
+
+  --app-table-font: 'Figtree Variable', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --app-table-size: 0.8125rem;
+  --app-table-header-size: 0.75rem;
+  --app-table-header-weight: 500;
+  --app-table-header-transform: none;
+  --app-table-header-tracking: 0;
+  --app-table-header-bg: #262626;
+  --app-table-header-border: 1px solid #ffffff1a;
+  --app-table-row-border: 1px solid #ffffff1a;
+  --app-table-hover: rgb(255 255 255 / 0.05);
+
+  --app-sidebar-active-bg: #6d9cfe;
+  --app-sidebar-active-text: #111111;
+  --app-sidebar-active-border: #6d9cfe;
+  --app-sidebar-hover-bg: #253c5a;
+  --app-sidebar-hover-text: #a1caff;
+  --app-sidebar-hover-border: #253c5a;
+  --app-sidebar-radius: 8px;
+  --app-sidebar-shadow: none;
+
+  --app-brand-bg: #6d9cfe;
+  --app-brand-text: #111111;
+  --app-brand-border: #6d9cfe;
+
+  --app-stat-primary-bg: #253c5a;
+  --app-stat-primary-text: #a1caff;
+  --app-stat-secondary-bg: #453a1c;
+  --app-stat-secondary-text: #eec448;
+  --app-stat-success-bg: #2b422b;
+  --app-stat-success-text: #90ca90;
+  --app-stat-warning-bg: #453a1c;
+  --app-stat-warning-text: #eec448;
+  --app-stat-danger-bg: #5b2b28;
+  --app-stat-danger-text: #ffaea7;
+  --app-stat-muted-bg: #262626;
+  --app-stat-muted-text: #9e9e9e;
+
+  --app-data-1: #0171e3;
+  --app-data-2: #eb6e00;
+  --app-data-3: #6b1efd;
+  --app-data-4: #0b991f;
+  --app-data-5: #f351c0;
+  --app-data-6: #0171a4;
+  --app-data-7: #f5394f;
+  --app-data-8: #08a3a3;
+  --app-data-9: #965e03;
+  --app-data-10: #6f8aff;
+  --app-data-empty: #262626;
+  --app-data-grid: #ffffff1a;
+  --app-data-axis: #9e9e9e;
+  --app-data-label: #ffffff;
+
+  --app-dialog-backdrop: #000000cc;
+  --app-scroll-thumb: #525252;
+  --app-scroll-track: transparent;
+}
+
+/* Astryx Neutral elevation values. Black/white oklch alpha is equivalent to
+ * rgba, kept as rgba for wider browser support. */
+[data-theme='astryx'][data-mode='light'] {
+  --shadow-low: 0 2px 4px rgb(0 0 0 / 5%), 0 4px 8px rgb(0 0 0 / 10%);
+  --shadow-med: 0 2px 4px rgb(0 0 0 / 5%), 0 4px 12px rgb(0 0 0 / 10%);
+  --shadow-high: 0 4px 6px rgb(0 0 0 / 10%), 0 12px 24px rgb(0 0 0 / 15%);
+}
+
+[data-theme='astryx'][data-mode='dark'] {
+  --shadow-low: 0 2px 4px rgb(0 0 0 / 25%), 0 4px 8px rgb(0 0 0 / 40%),
+    inset 0 0 0 1px rgb(255 255 255 / 8%);
+  --shadow-med: 0 2px 4px rgb(0 0 0 / 35%), 0 4px 12px rgb(0 0 0 / 50%),
+    inset 0 0 0 1px rgb(255 255 255 / 12%);
+  --shadow-high: 0 4px 6px rgb(0 0 0 / 50%), 0 12px 24px rgb(0 0 0 / 70%),
+    inset 0 0 0 1px rgb(255 255 255 / 15%);
+}

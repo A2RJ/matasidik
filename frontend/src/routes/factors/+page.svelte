@@ -35,7 +35,7 @@
   let userOptions = $derived(($bootstrap?.users ?? []).map((u) => ({ value: u.id, label: `${u.nama} · ${ROLE_LABELS[u.role]}` })));
   let ikuOptions = $derived(factors.map((f) => ({ value: f.iku_value.id, label: `${f.iku_value.label_kode} · ${f.iku_value.label_nama ?? ''}` })));
   let canFactor = $derived($currentActor && ['kabid', 'sekretaris', 'admin'].includes($currentActor.role));
-  let canCreateTL = $derived($currentActor && ['pimpinan', 'admin'].includes($currentActor.role));
+  let canCreateTL = $derived($currentActor && ['pimpinan', 'kabid', 'sekretaris', 'admin'].includes($currentActor.role));
   let canUpdateTL = $derived($currentActor && ['pimpinan', 'kabid', 'sekretaris', 'admin'].includes($currentActor.role));
 
   let factorColumns = [
@@ -140,18 +140,18 @@
   {/snippet}
 </PageHeader>
 
-<div class="mb-4 border-2 border-black bg-secondary p-3 font-mono text-[11px] font-bold">
+<div class="mb-4 rounded border-app bg-secondary p-3 font-mono text-[11px] font-bold">
   Faktor = analisis kualitatif (pendukung/penghambat), tidak mengubah angka. TL = rencana aksi masalah → rekomendasi → PJ → status.
 </div>
 
 {#if !canFactor && $currentActor?.role !== 'pimpinan'}
-  <div class="mb-4 border-2 border-black bg-warning p-3 font-mono text-xs font-bold">
+  <div class="mb-4 rounded border-app bg-warning p-3 font-mono text-xs font-bold">
     Hanya Kabid/Sekretaris/Admin yang boleh mengisi faktor.
   </div>
 {/if}
 
-{#if error}<div class="mb-4 border-2 border-black bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
-{#if message}<div class="mb-4 border-2 border-black bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
+{#if error}<div class="mb-4 rounded border-app bg-destructive p-3 font-mono text-xs font-bold">{error}</div>{/if}
+{#if message}<div class="mb-4 rounded border-app bg-success p-3 font-mono text-xs font-bold">{message}</div>{/if}
 
 <div class="mb-4 flex flex-wrap items-end justify-between gap-3">
   <div class="flex flex-wrap gap-2">
@@ -220,7 +220,7 @@
             <StatusBadge kind="tl" value={item.status} />
             {#if canUpdateTL}
               <div class="mt-1">
-                <select class="border-2 border-black bg-card px-1 py-0.5 font-mono text-[10px]" value={item.status} onchange={(event) => updateStatus(item, (event.currentTarget as HTMLSelectElement).value)}>
+                <select class="rounded border-app bg-card px-1 py-0.5 font-mono text-[10px]" value={item.status} onchange={(event) => updateStatus(item, (event.currentTarget as HTMLSelectElement).value)}>
                   <option value="open">Terbuka</option>
                   <option value="in_progress">Dikerjakan</option>
                   <option value="done">Selesai</option>

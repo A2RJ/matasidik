@@ -54,6 +54,7 @@ type MasterRepository interface {
 	GetPublishedRelease(ctx context.Context, tahun int) (*domain.MasterRelease, error)
 	GetMasterRelease(ctx context.Context, id string) (*domain.MasterRelease, error)
 	GetWorkflowVersion(ctx context.Context, id string) (*domain.WorkflowVersion, error)
+	GetTemplateVersionByKode(ctx context.Context, kode string) (*domain.TemplateVersion, error)
 
 	ListLabels(ctx context.Context) ([]domain.Label, error)
 	GetLabelByID(ctx context.Context, id string) (*domain.Label, error)
@@ -61,8 +62,10 @@ type MasterRepository interface {
 	ListIndicators(ctx context.Context) ([]domain.Indikator, error)
 	GetIndicatorByID(ctx context.Context, id string) (*domain.Indikator, error)
 	GetIndicatorByKode(ctx context.Context, kode string) (*domain.Indikator, error)
+	GetIndicatorByAlias(ctx context.Context, alias string) (*domain.Indikator, error)
 	ListIndicatorLabels(ctx context.Context, indikatorID string) ([]domain.IndikatorLabel, error)
 	ListAllIndicatorLabels(ctx context.Context) ([]domain.IndikatorLabel, error)
+	ListIndicatorAliases(ctx context.Context) ([]domain.IndikatorAlias, error)
 	ListIndicatorLabelsForLabel(ctx context.Context, labelID string) ([]domain.IndikatorLabel, error)
 	ListIKUComponents(ctx context.Context, parentLabelID string) ([]domain.IKUComponent, error)
 	ListTargets(ctx context.Context, periodeID string) ([]domain.Target, error)
@@ -96,7 +99,11 @@ type SubmissionRepository interface {
 	ListReviews(ctx context.Context, submissionID string) ([]domain.SubmissionReview, error)
 	ListRevisions(ctx context.Context, submissionID string) ([]domain.SubmissionRevision, error)
 	InsertSubmissionRows(ctx context.Context, submissionID string, rows []domain.SubmissionRowInput, values []domain.IndicatorValueInput) error
+	InsertTemplateRows(ctx context.Context, submissionID string, rows []domain.SubmissionRowInput, values []domain.IndicatorValueInput, groups []domain.IKUGroupInput) error
+	ListIKUGroups(ctx context.Context, submissionID string) ([]domain.IKUGroupInput, error)
+	DeleteSubmission(ctx context.Context, id string) error
 	FindDuplicateRow(ctx context.Context, submissionID, labelID, indikatorID, scopeCode string) (bool, error)
+	HasTemplateOverlap(ctx context.Context, labelID, periodeID, scopeType, scopeCode, excludeSubmissionID string) (bool, error)
 	CountBlockingRows(ctx context.Context, submissionID string) (int, error)
 }
 
@@ -123,6 +130,7 @@ type JobRepository interface {
 
 type ValueRepository interface {
 	ListFinalIndicatorValues(ctx context.Context, periodeID string) ([]domain.IndicatorValue, error)
+	ListFinalIndicatorValuesForYear(ctx context.Context, tahun int) ([]domain.IndicatorValue, error)
 	ListFinalIndicatorValuesForScope(ctx context.Context, periodeID, scopeType, scopeID string) ([]domain.IndicatorValue, error)
 	ListFinalIndicatorValuesForFaskesDomisili(ctx context.Context, periodeID, faskesID string) ([]domain.IndicatorValue, error)
 	GetIKUValue(ctx context.Context, labelID, periodeID, scopeType, scopeID string) (*domain.IKUValue, error)
@@ -133,6 +141,7 @@ type ValueRepository interface {
 	FinishCalculationRun(ctx context.Context, id, status, errMsg, finishedAt string) error
 	LatestCalculationRun(ctx context.Context, periodeID string) (*domain.CalculationRun, error)
 	ListFinalFileHashes(ctx context.Context, periodeID, scopeType, scopeID string) ([]string, error)
+	ListFinalFileHashesForYear(ctx context.Context, tahun int) ([]string, error)
 	GetIndicatorValueBySubmissionRow(ctx context.Context, submissionRowID string) (*domain.IndicatorValue, error)
 	DashboardSPM(ctx context.Context, f domain.DashboardFilter) ([]domain.DashboardSPMItem, error)
 	TraceSPM(ctx context.Context, kode string, f domain.DashboardFilter) (*domain.SPMTrace, error)

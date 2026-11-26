@@ -13,7 +13,7 @@ import (
 )
 
 const submissionSelect = `SELECT s.id, s.kode, s.tipe, s.uploader_id, s.faskes_id, s.periode_id,
-	s.file_id, s.file_hash, s.status, s.step, s.master_release_id, s.workflow_version_id,
+	s.file_id, s.file_hash, s.preview_hash, s.status, s.step, s.master_release_id, s.workflow_version_id,
 	s.idempotency_key, s.created_at, s.updated_at,
 	u.nama AS uploader_nama, f.nama AS faskes_nama, p.kode AS periode_kode
 	FROM submission s
@@ -65,11 +65,11 @@ func (s *Store) CreateUpload(ctx context.Context, p domain.CreateUploadParams) (
 		return nil, nil, fmt.Errorf("simpan file: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO submission
-		(id, kode, tipe, uploader_id, faskes_id, periode_id, file_id, file_hash, status, step,
+		(id, kode, tipe, uploader_id, faskes_id, periode_id, file_id, file_hash, preview_hash, status, step,
 		 master_release_id, workflow_version_id, idempotency_key, created_at, updated_at)
-		VALUES (?, ?, 'BNBA', ?, ?, ?, ?, ?, 'draf', 'DRAFT_PKM', ?, ?, ?, ?, ?)`,
+		VALUES (?, ?, 'BNBA', ?, ?, ?, ?, ?, ?, 'draf', 'DRAFT_PKM', ?, ?, ?, ?, ?)`,
 		p.SubmissionID, p.Kode, p.UploaderID, p.FaskesID, p.PeriodeID, p.File.ID, p.File.SHA256,
-		p.MasterReleaseID, p.WorkflowVersionID, nullString(&p.IdempotencyKey), p.Now, p.Now); err != nil {
+		nullString(&p.PreviewHash), p.MasterReleaseID, p.WorkflowVersionID, nullString(&p.IdempotencyKey), p.Now, p.Now); err != nil {
 		return nil, nil, fmt.Errorf("simpan submission: %w", err)
 	}
 	if _, err := tx.ExecContext(ctx, `INSERT INTO submission_revision
@@ -171,6 +171,8 @@ func (s *Store) GetRows(ctx context.Context, submissionID string) ([]domain.Subm
 	var out []domain.SubmissionRow
 	err := s.db.SelectContext(ctx, &out, `SELECT sr.id, sr.submission_id, sr.group_id, sr.row_no,
 		sr.kode_iku_raw, sr.kode_indikator_raw, sr.matched_indikator_id, sr.matched_label_id,
+		sr.periode_id, sr.iku_group_id, sr.kode_wilayah_raw, sr.tipe_nilai_raw, sr.satuan_raw,
+		sr.target_raw, sr.kategori_raw,
 		sr.scope_type, sr.scope_code, sr.nilai, sr.numerator, sr.denominator,
 		sr.classification_status, sr.error_message, sr.created_at,
 		i.kode AS indikator_kode, i.nama AS indikator_nama,
@@ -187,6 +189,8 @@ func (s *Store) GetRow(ctx context.Context, rowID string) (*domain.SubmissionRow
 	var out domain.SubmissionRow
 	err := s.db.GetContext(ctx, &out, `SELECT sr.id, sr.submission_id, sr.group_id, sr.row_no,
 		sr.kode_iku_raw, sr.kode_indikator_raw, sr.matched_indikator_id, sr.matched_label_id,
+		sr.periode_id, sr.iku_group_id, sr.kode_wilayah_raw, sr.tipe_nilai_raw, sr.satuan_raw,
+		sr.target_raw, sr.kategori_raw,
 		sr.scope_type, sr.scope_code, sr.nilai, sr.numerator, sr.denominator,
 		sr.classification_status, sr.error_message, sr.created_at,
 		i.kode AS indikator_kode, i.nama AS indikator_nama,
@@ -342,6 +346,131 @@ func (s *Store) InsertSubmissionRows(ctx context.Context, submissionID string, r
 			v.Status, nullString(&v.DataVersion), nowRFC3339()); err != nil {
 			return fmt.Errorf("simpan nilai indikator: %w", err)
 		}
+	}
+	return tx.Commit()
+}
+
+func (s *Store) InsertTemplateRows(ctx context.Context, submissionID string, rows []domain.SubmissionRowInput, values []domain.IndicatorValueInput, groups []domain.IKUGroupInput) error {
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+	if _, err := tx.ExecContext(ctx, `DELETE FROM indicator_value WHERE submission_row_id IN
+		(SELECT id FROM submission_row WHERE submission_id = ?)`, submissionID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM submission_iku_group WHERE submission_id = ?`, submissionID); err != nil {
+		return err
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM submission_row WHERE submission_id = ?`, submissionID); err != nil {
+		return err
+	}
+	groupByLabel := map[string]string{}
+	for _, group := range groups {
+		groupByLabel[group.LabelID] = group.ID
+		if _, err := tx.ExecContext(ctx, `INSERT INTO submission_iku_group
+			(id, submission_id, label_id, indikator_id, periode_id, row_count, numerator, denominator,
+			 value, status, group_hash, created_at, tipe_nilai, satuan)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			group.ID, submissionID, group.LabelID, nullString(&group.IndikatorID), group.PeriodeID,
+			group.RowCount, group.Numerator, group.Denominator, group.Value, group.Status,
+			group.GroupHash, nowRFC3339(), group.TipeNilai, group.Satuan); err != nil {
+			return fmt.Errorf("simpan grup IKU: %w", err)
+		}
+	}
+	for _, row := range rows {
+		id := row.ID
+		if id == "" {
+			id = uuid.NewString()
+		}
+		groupID := groupByLabel[row.MatchedLabelID]
+		var ikuGroup any
+		if groupID != "" {
+			ikuGroup = groupID
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO submission_row
+			(id, submission_id, group_id, row_no, kode_iku_raw, kode_indikator_raw,
+			 matched_indikator_id, matched_label_id, periode_id, iku_group_id, scope_type, scope_code,
+			 nilai, numerator, denominator, classification_status, error_message, created_at)
+			VALUES (?, ?, NULL, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			id, submissionID, row.RowNo, nullString(&row.KodeIKURaw), nullString(&row.KodeIndikatorRaw),
+			nullString(&row.MatchedIndikatorID), nullString(&row.MatchedLabelID),
+			nullString(&row.PeriodeID), ikuGroup, row.ScopeType, nullString(&row.ScopeCode),
+			row.Value, row.Numerator, row.Denominator, row.Classification, nullString(&row.ErrorMessage), nowRFC3339()); err != nil {
+			return fmt.Errorf("simpan baris %d: %w", row.RowNo, err)
+		}
+	}
+	for _, v := range values {
+		groupID := v.IKUGroupID
+		var ikuGroup any
+		if groupID != "" {
+			ikuGroup = groupID
+		}
+		if _, err := tx.ExecContext(ctx, `INSERT INTO indicator_value
+			(id, submission_row_id, indikator_id, periode_id, faskes_id, scope_type, scope_id,
+			 iku_group_id, numerator, denominator, value, status, data_version, created_at)
+			VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
+			uuid.NewString(), v.SubmissionRowID, v.IndikatorID, v.PeriodeID, nullString(&v.FaskesID),
+			v.ScopeType, nullString(&v.ScopeID), ikuGroup, v.Numerator, v.Denominator, v.Value,
+			v.Status, nullString(&v.DataVersion), nowRFC3339()); err != nil {
+			return fmt.Errorf("simpan nilai indikator: %w", err)
+		}
+	}
+	return tx.Commit()
+}
+
+func (s *Store) ListIKUGroups(ctx context.Context, submissionID string) ([]domain.IKUGroupInput, error) {
+	var out []domain.IKUGroupInput
+	err := s.db.SelectContext(ctx, &out, `SELECT g.id, g.submission_id, g.label_id,
+		l.kode AS label_kode, l.nama AS label_nama,
+		COALESCE(g.indikator_id, '') AS indikator_id, i.kode AS indikator_kode, i.nama AS indikator_nama,
+		g.periode_id, COALESCE(g.tipe_nilai, '') AS tipe_nilai, COALESCE(g.satuan, '') AS satuan,
+		g.row_count, g.numerator, g.denominator, g.value, g.status, COALESCE(g.group_hash, '') AS group_hash
+		FROM submission_iku_group g
+		LEFT JOIN label l ON l.id = g.label_id
+		LEFT JOIN indikator i ON i.id = g.indikator_id
+		WHERE g.submission_id = ?
+		ORDER BY l.kode`, submissionID)
+	return out, err
+}
+
+func (s *Store) HasTemplateOverlap(ctx context.Context, labelID, periodeID, scopeType, scopeCode, excludeSubmissionID string) (bool, error) {
+	var count int
+	err := s.db.GetContext(ctx, &count, `SELECT COUNT(1) FROM submission_row sr
+		JOIN submission s ON s.id = sr.submission_id
+		WHERE sr.matched_label_id = ? AND sr.periode_id = ? AND sr.scope_type = ?
+		  AND COALESCE(sr.scope_code, '') = COALESCE(?, '')
+		  AND sr.classification_status = 'MATCHED' AND s.id <> ?`,
+		labelID, periodeID, scopeType, scopeCode, excludeSubmissionID)
+	return count > 0, err
+}
+
+func (s *Store) DeleteSubmission(ctx context.Context, id string) error {
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer tx.Rollback()
+
+	if _, err := tx.ExecContext(ctx, `DELETE FROM job
+		WHERE json_extract(payload_json, '$.submission_id') = ?`, id); err != nil {
+		return fmt.Errorf("hapus job submission: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM indicator_value
+		WHERE submission_row_id IN (SELECT id FROM submission_row WHERE submission_id = ?)`, id); err != nil {
+		return fmt.Errorf("hapus nilai indikator: %w", err)
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM submission_row WHERE submission_id = ?`, id); err != nil {
+		return fmt.Errorf("hapus baris submission: %w", err)
+	}
+	for _, table := range []string{"submission_iku_group", "submission_review", "submission_revision", "submission_group"} {
+		if _, err := tx.ExecContext(ctx, "DELETE FROM "+table+" WHERE submission_id = ?", id); err != nil {
+			return fmt.Errorf("hapus %s: %w", table, err)
+		}
+	}
+	if _, err := tx.ExecContext(ctx, `DELETE FROM submission WHERE id = ?`, id); err != nil {
+		return fmt.Errorf("hapus submission: %w", err)
 	}
 	return tx.Commit()
 }

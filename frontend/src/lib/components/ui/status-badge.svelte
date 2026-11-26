@@ -1,6 +1,6 @@
 <script lang="ts">
   import Badge from '$lib/components/ui/badge.svelte';
-  import { Check, X } from '@lucide/svelte';
+  import { AlertTriangle, Check, CircleHelp, Minus, X } from '@lucide/svelte';
   import {
     CLASSIFICATION_LABELS,
     CLASSIFICATION_TONE,
@@ -49,14 +49,26 @@
 
 {#if kind === 'display'}
   <span
-    class={`inline-flex h-6 w-6 items-center justify-center border-2 border-black ${
-      value === 'ON_TARGET' ? 'bg-emerald-100 text-emerald-700' : 'bg-red-100 text-red-700'
+    class={`app-status-icon ${
+      value === 'ON_TARGET'
+        ? 'bg-success-surface text-success-text'
+        : value === 'BELOW_TARGET'
+          ? 'bg-warning-surface text-warning-text'
+          : value === 'NO_TARGET'
+            ? 'bg-info-surface text-info-text'
+            : 'bg-muted text-muted-foreground'
     }`}
     title={label}
     aria-label={label}
   >
     {#if value === 'ON_TARGET'}
       <Check size={14} strokeWidth={3} />
+    {:else if value === 'BELOW_TARGET'}
+      <AlertTriangle size={14} strokeWidth={2.5} />
+    {:else if value === 'NO_TARGET'}
+      <CircleHelp size={14} strokeWidth={2.5} />
+    {:else if value === 'NO_DATA'}
+      <Minus size={14} strokeWidth={3} />
     {:else}
       <X size={14} strokeWidth={3} />
     {/if}

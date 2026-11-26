@@ -36,9 +36,32 @@ func (s *CalculationService) CalculatePeriod(ctx context.Context, periodeID, tri
 	if err != nil {
 		return nil, err
 	}
+	if period.Bulan == 0 {
+		periods, err := s.master.ListPeriods(ctx)
+		if err != nil {
+			return nil, err
+		}
+		for _, p := range periods {
+			if p.Tahun == period.Tahun && p.Bulan > 0 {
+				if _, err := s.CalculatePeriod(ctx, p.ID, trigger); err != nil {
+					return nil, err
+				}
+			}
+		}
+	}
 	wilayah, err := s.master.ListWilayah(ctx)
 	if err != nil {
 		return nil, err
+	}
+	faskesList, err := s.master.ListFaskes(ctx)
+	if err != nil {
+		return nil, err
+	}
+	faskesWilayah := map[string]string{}
+	for _, f := range faskesList {
+		if f.WilayahID != nil {
+			faskesWilayah[f.ID] = *f.WilayahID
+		}
 	}
 	kabupatenID := ""
 	for _, w := range wilayah {
@@ -59,7 +82,12 @@ func (s *CalculationService) CalculatePeriod(ctx context.Context, periodeID, tri
 	}
 	addScope("KABUPATEN", kabupatenID)
 
-	allValues, err := s.values.ListFinalIndicatorValues(ctx, periodeID)
+	var allValues []domain.IndicatorValue
+	if period.Bulan == 0 {
+		allValues, err = s.values.ListFinalIndicatorValuesForYear(ctx, period.Tahun)
+	} else {
+		allValues, err = s.values.ListFinalIndicatorValues(ctx, periodeID)
+	}
 	if err != nil {
 		return nil, err
 	}
@@ -137,7 +165,7 @@ func (s *CalculationService) CalculatePeriod(ctx context.Context, periodeID, tri
 
 	var runs []domain.CalculationRun
 	for _, sc := range scopes {
-		values := selectScopeValues(allValues, wilayah, mappedByFaskes, sc.Type, sc.ID)
+		values := selectScopeValues(allValues, wilayah, mappedByFaskes, faskesWilayah, sc.Type, sc.ID)
 		run, err := s.calculateScopeWithValues(ctx, period, sc.Type, sc.ID, trigger, values)
 		if err != nil {
 			return runs, err
@@ -150,7 +178,7 @@ func (s *CalculationService) CalculatePeriod(ctx context.Context, periodeID, tri
 // selectScopeValues chooses values for a scope. Geographic scopes use the
 // lowest available level per indicator. KABUPATEN falls back to legacy FASKES
 // values only when there is no geographic value for that indicator.
-func selectScopeValues(all []domain.IndicatorValue, wilayah []domain.Wilayah, mappedByFaskes map[string]map[string]bool, scopeType, scopeID string) []domain.IndicatorValue {
+func selectScopeValues(all []domain.IndicatorValue, wilayah []domain.Wilayah, mappedByFaskes map[string]map[string]bool, faskesWilayah map[string]string, scopeType, scopeID string) []domain.IndicatorValue {
 	byID := map[string]domain.Wilayah{}
 	for _, w := range wilayah {
 		byID[w.ID] = w
@@ -203,8 +231,12 @@ func selectScopeValues(all []domain.IndicatorValue, wilayah []domain.Wilayah, ma
 		mapped := mappedByFaskes[scopeID]
 		geoByIndicator := map[string][]domain.IndicatorValue{}
 		directByIndicator := map[string][]domain.IndicatorValue{}
+		kecamatanID := faskesWilayah[scopeID]
 		for _, v := range all {
 			if v.ScopeType == "DESA" && v.ScopeID != nil && mapped[*v.ScopeID] {
+				geoByIndicator[v.IndikatorID] = append(geoByIndicator[v.IndikatorID], v)
+			}
+			if v.ScopeType == "KECAMATAN" && kecamatanID != "" && v.ScopeID != nil && *v.ScopeID == kecamatanID {
 				geoByIndicator[v.IndikatorID] = append(geoByIndicator[v.IndikatorID], v)
 			}
 			if v.ScopeType == "FASKES" && v.FaskesID != nil && *v.FaskesID == scopeID {
@@ -499,7 +531,12 @@ func (s *CalculationService) calculateScopeWithValues(ctx context.Context, perio
 		memo[labelID] = c
 		return c
 	}
-	hashes, err := s.values.ListFinalFileHashes(ctx, period.ID, scopeType, scopeID)
+	var hashes []string
+	if period.Bulan == 0 {
+		hashes, err = s.values.ListFinalFileHashesForYear(ctx, period.Tahun)
+	} else {
+		hashes, err = s.values.ListFinalFileHashes(ctx, period.ID, scopeType, scopeID)
+	}
 	if err != nil {
 		s.values.FinishCalculationRun(ctx, run.ID, "failed", err.Error(), now())
 		return nil, err

@@ -28,6 +28,7 @@ func (h *Handler) UploadSubmission(c *gin.Context) {
 	sub, job, err := h.Subs.Upload(c.Request.Context(), h.actor(c), service.UploadInput{
 		File: file, Filename: fileHeader.Filename, Size: fileHeader.Size,
 		PeriodeKode: c.PostForm("periode"), FaskesID: c.PostForm("faskes_id"),
+		PreviewHash:    c.PostForm("preview_hash"),
 		IdempotencyKey: c.GetHeader("Idempotency-Key"), RequestID: h.requestID(c),
 	})
 	if err != nil {
@@ -97,6 +98,14 @@ func (h *Handler) Submissions(c *gin.Context) {
 		return
 	}
 	response.OK(c, list)
+}
+
+func (h *Handler) DeleteSubmission(c *gin.Context) {
+	if err := h.Subs.Delete(c.Request.Context(), h.actor(c), c.Param("id"), h.requestID(c)); err != nil {
+		response.Error(c, err)
+		return
+	}
+	response.OK(c, gin.H{"ok": true})
 }
 
 func (h *Handler) SubmissionDetail(c *gin.Context) {

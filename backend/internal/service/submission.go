@@ -1,6 +1,7 @@
 package service
 
 import (
+	"bytes"
 	"context"
 	"crypto/sha256"
 	"encoding/hex"
@@ -10,11 +11,14 @@ import (
 	"net/http"
 	"os"
 	"path/filepath"
+	"strconv"
 	"strings"
 
 	"github.com/google/uuid"
+	"github.com/xuri/excelize/v2"
 
 	"matasidik/backend/internal/domain"
+	"matasidik/backend/internal/ingest"
 	"matasidik/backend/internal/repository"
 )
 
@@ -37,6 +41,7 @@ type UploadInput struct {
 	Size           int64
 	PeriodeKode    string
 	FaskesID       string
+	PreviewHash    string
 	IdempotencyKey string
 	RequestID      string
 }
@@ -61,7 +66,26 @@ func (s *SubmissionService) Upload(ctx context.Context, actor *domain.User, in U
 	if _, err := s.master.GetFaskes(ctx, faskesID); err != nil {
 		return nil, nil, err
 	}
-	period, err := s.master.GetPeriodByKode(ctx, strings.TrimSpace(in.PeriodeKode))
+	data, err := io.ReadAll(io.LimitReader(in.File, s.maxSize+1))
+	if err != nil {
+		return nil, nil, err
+	}
+	if int64(len(data)) > s.maxSize {
+		return nil, nil, domain.NewError(http.StatusRequestEntityTooLarge, "PAYLOAD_TOO_LARGE", "ukuran file melebihi batas")
+	}
+	ext := strings.ToLower(filepath.Ext(in.Filename))
+	if ext != ".csv" && ext != ".xlsx" {
+		return nil, nil, domain.Validation("format file harus .csv atau .xlsx", nil)
+	}
+	periodKode := strings.TrimSpace(in.PeriodeKode)
+	isFinalTemplate := false
+	if ext == ".xlsx" {
+		if tahun, ok := finalTemplateYear(data); ok {
+			periodKode = strconv.Itoa(tahun)
+			isFinalTemplate = true
+		}
+	}
+	period, err := s.master.GetPeriodByKode(ctx, periodKode)
 	if err != nil {
 		return nil, nil, err
 	}
@@ -73,6 +97,17 @@ func (s *SubmissionService) Upload(ctx context.Context, actor *domain.User, in U
 			return existing, nil, nil
 		}
 	}
+	if in.PreviewHash != "" {
+		sum := sha256.Sum256(data)
+		if !strings.EqualFold(strings.TrimSpace(in.PreviewHash), hex.EncodeToString(sum[:])) {
+			return nil, nil, domain.NewError(http.StatusConflict, "PREVIEW_MISMATCH", "berkas berubah sejak pratinjau; ulangi pratinjau sebelum menyimpan")
+		}
+	}
+	if isFinalTemplate {
+		if err := s.validateTemplate(ctx, data, faskesID, period); err != nil {
+			return nil, nil, err
+		}
+	}
 	release, err := s.master.GetPublishedRelease(ctx, period.Tahun)
 	if err != nil {
 		return nil, nil, err
@@ -80,17 +115,6 @@ func (s *SubmissionService) Upload(ctx context.Context, actor *domain.User, in U
 	wf, err := s.master.GetWorkflowVersion(ctx, "wf-default-v2")
 	if err != nil {
 		return nil, nil, err
-	}
-	data, err := io.ReadAll(io.LimitReader(in.File, s.maxSize+1))
-	if err != nil {
-		return nil, nil, err
-	}
-	if int64(len(data)) > s.maxSize {
-		return nil, nil, domain.NewError(http.StatusRequestEntityTooLarge, "PAYLOAD_TOO_LARGE", "ukuran file melebihi batas")
-	}
-	ext := strings.ToLower(filepath.Ext(in.Filename))
-	if ext != ".csv" && ext != ".xlsx" {
-		return nil, nil, domain.Validation("format file harus .csv atau .xlsx", nil)
 	}
 	sum := sha256.Sum256(data)
 	hash := hex.EncodeToString(sum[:])
@@ -110,7 +134,7 @@ func (s *SubmissionService) Upload(ctx context.Context, actor *domain.User, in U
 		SubmissionID: uuid.NewString(), PeriodKode: period.Kode, UploaderID: actor.ID,
 		FaskesID: faskesID, PeriodeID: period.ID, MasterReleaseID: release.ID,
 		WorkflowVersionID: wf.ID, IdempotencyKey: in.IdempotencyKey,
-		Now: now(),
+		PreviewHash: in.PreviewHash, Now: now(),
 		File: domain.FileObject{
 			ID: uuid.NewString(), OriginalName: filepath.Base(in.Filename), SHA256: hash,
 			Path: absPath, Mime: &mimeType, Size: int64(len(data)), UploadedBy: &actor.ID,
@@ -124,12 +148,63 @@ func (s *SubmissionService) Upload(ctx context.Context, actor *domain.User, in U
 	return sub, job, nil
 }
 
+func (s *SubmissionService) validateTemplate(ctx context.Context, data []byte, faskesID string, period *domain.Periode) error {
+	if period.Bulan != 0 {
+		return domain.NewError(http.StatusBadRequest, "TEMPLATE_INVALID", "template upload final membutuhkan periode tahunan")
+	}
+	template, err := ingest.ParseUploadBytes(data)
+	if err != nil {
+		return domain.NewErrorWithDetails(http.StatusUnprocessableEntity, "TEMPLATE_INVALID", "template tidak dapat dibaca", map[string]any{"cause": err.Error()})
+	}
+	if strings.TrimSpace(template.Version) == "" {
+		return domain.NewError(http.StatusUnprocessableEntity, "TEMPLATE_INVALID", "versi template tidak ditemukan pada sheet _META")
+	}
+	if _, err := s.master.GetTemplateVersionByKode(ctx, strings.TrimSpace(template.Version)); err != nil {
+		return domain.NewErrorWithDetails(http.StatusUnprocessableEntity, "TEMPLATE_INVALID", "versi template tidak dikenal", map[string]any{"version": template.Version})
+	}
+	temp := &domain.Submission{ID: uuid.NewString(), FaskesID: faskesID, PeriodeID: period.ID}
+	classified, err := ingest.NewTemplateClassifier(s.master).Classify(ctx, temp, template.Rows)
+	if err != nil {
+		return domain.Internal(err)
+	}
+	invalid := make([]map[string]any, 0)
+	for _, row := range classified.Rows {
+		if row.Classification == domain.ClassMatched {
+			continue
+		}
+		invalid = append(invalid, map[string]any{
+			"row_no": row.RowNo, "kode_indikator": row.KodeIndikatorRaw,
+			"periode_id": row.PeriodeID, "scope_type": row.ScopeType, "scope_code": row.ScopeCode,
+			"classification": row.Classification, "message": row.ErrorMessage,
+		})
+	}
+	if len(invalid) > 0 {
+		return domain.NewErrorWithDetails(http.StatusUnprocessableEntity, "TEMPLATE_INVALID", "template memiliki baris yang perlu diperbaiki", map[string]any{
+			"total": len(classified.Rows), "invalid": len(invalid), "rows": invalid,
+		})
+	}
+	for _, row := range classified.Rows {
+		exists, err := s.subs.HasTemplateOverlap(ctx, row.MatchedLabelID, row.PeriodeID, row.ScopeType, row.ScopeCode, "")
+		if err != nil {
+			return domain.Internal(err)
+		}
+		if exists {
+			return domain.NewErrorWithDetails(http.StatusConflict, "CONFLICT", "data untuk IKU, bulan, dan wilayah tersebut sudah ada", map[string]any{
+				"row_no": row.RowNo, "label_id": row.MatchedLabelID, "periode_id": row.PeriodeID,
+				"scope_type": row.ScopeType, "scope_code": row.ScopeCode,
+			})
+		}
+	}
+	return nil
+}
+
 type SubmissionDetail struct {
 	Submission *domain.Submission          `json:"submission"`
 	Rows       []domain.SubmissionRow      `json:"rows"`
 	Reviews    []domain.SubmissionReview   `json:"reviews"`
 	Revisions  []domain.SubmissionRevision `json:"revisions"`
 	AllowedIKU map[string][]domain.Label   `json:"allowed_iku"`
+	Groups     []domain.IKUGroupInput      `json:"groups"`
 	Blockers   int                         `json:"blockers"`
 }
 
@@ -159,7 +234,8 @@ func (s *SubmissionService) Detail(ctx context.Context, id string) (*SubmissionD
 		allowed[row.ID] = labels
 	}
 	blockers, _ := s.subs.CountBlockingRows(ctx, id)
-	return &SubmissionDetail{Submission: sub, Rows: rows, Reviews: reviews, Revisions: revisions, AllowedIKU: allowed, Blockers: blockers}, nil
+	groups, _ := s.subs.ListIKUGroups(ctx, id)
+	return &SubmissionDetail{Submission: sub, Rows: rows, Reviews: reviews, Revisions: revisions, AllowedIKU: allowed, Groups: groups, Blockers: blockers}, nil
 }
 
 func (s *SubmissionService) allowedIKUs(ctx context.Context, indikatorID string, releaseID *string) ([]domain.Label, error) {
@@ -371,16 +447,43 @@ func (s *SubmissionService) Decision(ctx context.Context, actor *domain.User, id
 	if err := s.subs.UpdateSubmissionStatus(ctx, id, nextStatus, nextStep); err != nil {
 		return nil, err
 	}
+	if nextStatus == domain.StatusFinal {
+		if _, err := s.calc.CalculatePeriod(ctx, sub.PeriodeID, "submission.final"); err != nil {
+			// Jangan biarkan submission final tanpa nilai dashboard. Kembalikan
+			// ke tahap validasi agar approver dapat mencoba lagi.
+			_ = s.subs.UpdateSubmissionStatus(ctx, id, domain.StatusDiverifikasi, domain.StepValidateKabid)
+			return nil, domain.Internal(fmt.Errorf("kalkulasi final gagal: %w", err))
+		}
+	}
 	_ = s.subs.CreateReview(ctx, &domain.SubmissionReview{
 		SubmissionID: id, Step: step, ReviewerID: &actor.ID, Action: action,
 		Notes: strPtr(notes), DetailsJSON: strPtr(in.ReasonCode), CreatedAt: now(),
 	})
 	updated, _ := s.subs.GetSubmission(ctx, id)
 	_ = s.audit.Write(ctx, &actor.ID, "submission."+action, "submission", id, sub, updated, notes, in.RequestID)
-	if nextStatus == domain.StatusFinal {
-		_, _ = s.calc.CalculatePeriod(ctx, sub.PeriodeID, "submission.final")
-	}
 	return updated, nil
+}
+
+func (s *SubmissionService) Delete(ctx context.Context, actor *domain.User, id, requestID string) error {
+	sub, err := s.subs.GetSubmission(ctx, id)
+	if err != nil {
+		return err
+	}
+	if actor.Role != domain.RoleAdmin && actor.ID != sub.UploaderID {
+		return domain.Forbidden("hanya pengunggah yang boleh menghapus submission ini")
+	}
+	canDelete := sub.Status == domain.StatusDraf ||
+		sub.Status == domain.StatusDikembalikanPetugas ||
+		sub.Status == domain.StatusDikembalikanVerifikator ||
+		(sub.Status == domain.StatusDikirim && sub.Step == domain.StepApprovePKM)
+	if !canDelete {
+		return domain.Conflict("submission yang sudah diproses approval tidak dapat dihapus")
+	}
+	if err := s.subs.DeleteSubmission(ctx, id); err != nil {
+		return err
+	}
+	_ = s.audit.Write(ctx, &actor.ID, "submission.deleted", "submission", id, sub, nil, "Hapus pengajuan oleh pengunggah", requestID)
+	return nil
 }
 
 func (s *SubmissionService) List(ctx context.Context, f domain.SubmissionFilter) ([]domain.Submission, error) {
@@ -403,4 +506,35 @@ func deref(p *string) string {
 		return ""
 	}
 	return *p
+}
+
+// finalTemplateYear mendeteksi template upload final dari header sheet DATA.
+// Jika terdeteksi, submission memakai periode tahunan sesuai kolom TAHUN.
+func finalTemplateYear(data []byte) (int, bool) {
+	f, err := excelize.OpenReader(bytes.NewReader(data))
+	if err != nil {
+		return 0, false
+	}
+	defer f.Close()
+	rows, err := f.GetRows("DATA")
+	if err != nil || len(rows) < 2 {
+		return 0, false
+	}
+	headers := map[string]int{}
+	for i, h := range rows[0] {
+		headers[strings.ToUpper(strings.TrimSpace(h))] = i
+	}
+	for _, key := range []string{"INDIKATOR", "KODE_INDIKATOR", "TAHUN", "PERIODE", "KODE_WILAYAH", "TIPE_NILAI"} {
+		if _, ok := headers[key]; !ok {
+			return 0, false
+		}
+	}
+	if _, legacy := headers["KODE_IKU"]; legacy {
+		return 0, false
+	}
+	year, err := strconv.Atoi(strings.TrimSpace(rows[1][headers["TAHUN"]]))
+	if err != nil || year < 2000 || year > 2100 {
+		return 0, false
+	}
+	return year, true
 }

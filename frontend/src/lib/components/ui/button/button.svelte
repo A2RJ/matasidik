@@ -28,6 +28,7 @@
   {type}
   {disabled}
   {title}
+  data-variant={variant}
   {onclick}
   class={cn(buttonVariants({ variant, size }), className)}
 >

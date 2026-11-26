@@ -157,6 +157,12 @@ type Indikator struct {
 	// Join-only fields for master preview.
 	LabelIDs       []string `db:"-" json:"label_ids,omitempty"`
 	PrimaryLabelID *string  `db:"-" json:"primary_label_id,omitempty"`
+	Aliases        []string `db:"-" json:"aliases,omitempty"`
+}
+
+type IndikatorAlias struct {
+	Alias       string `db:"alias" json:"alias"`
+	IndikatorID string `db:"indikator_id" json:"indikator_id"`
 }
 
 type IndikatorLabel struct {
@@ -207,6 +213,16 @@ type CapaianTahunan struct {
 	UpdatedByNama *string `db:"updated_by_nama" json:"updated_by_nama,omitempty"`
 }
 
+type TemplateVersion struct {
+	ID              string  `db:"id" json:"id"`
+	Kode            string  `db:"kode" json:"kode"`
+	Checksum        *string `db:"checksum" json:"checksum,omitempty"`
+	SchemaJSON      *string `db:"schema_json" json:"schema_json,omitempty"`
+	MasterReleaseID *string `db:"master_release_id" json:"master_release_id,omitempty"`
+	Aktif           bool    `db:"aktif" json:"aktif"`
+	CreatedAt       string  `db:"created_at" json:"created_at"`
+}
+
 type WorkflowVersion struct {
 	ID          string  `db:"id" json:"id"`
 	Kode        string  `db:"kode" json:"kode"`
@@ -237,6 +253,7 @@ type Submission struct {
 	PeriodeID         string           `db:"periode_id" json:"periode_id"`
 	FileID            string           `db:"file_id" json:"file_id"`
 	FileHash          string           `db:"file_hash" json:"file_hash"`
+	PreviewHash       *string          `db:"preview_hash" json:"preview_hash,omitempty"`
 	Status            SubmissionStatus `db:"status" json:"status"`
 	Step              WorkflowStep     `db:"step" json:"step"`
 	MasterReleaseID   *string          `db:"master_release_id" json:"master_release_id,omitempty"`
@@ -278,6 +295,13 @@ type SubmissionRow struct {
 	KodeIndikatorRaw   *string              `db:"kode_indikator_raw" json:"kode_indikator_raw,omitempty"`
 	MatchedIndikatorID *string              `db:"matched_indikator_id" json:"matched_indikator_id,omitempty"`
 	MatchedLabelID     *string              `db:"matched_label_id" json:"matched_label_id,omitempty"`
+	PeriodeID          *string              `db:"periode_id" json:"periode_id,omitempty"`
+	IKUGroupID         *string              `db:"iku_group_id" json:"iku_group_id,omitempty"`
+	KodeWilayahRaw     *string              `db:"kode_wilayah_raw" json:"kode_wilayah_raw,omitempty"`
+	TipeNilaiRaw       *string              `db:"tipe_nilai_raw" json:"tipe_nilai_raw,omitempty"`
+	SatuanRaw          *string              `db:"satuan_raw" json:"satuan_raw,omitempty"`
+	TargetRaw          *float64             `db:"target_raw" json:"target_raw,omitempty"`
+	KategoriRaw        *string              `db:"kategori_raw" json:"kategori_raw,omitempty"`
 	ScopeType          string               `db:"scope_type" json:"scope_type"`
 	ScopeCode          *string              `db:"scope_code" json:"scope_code,omitempty"`
 	Value              *float64             `db:"nilai" json:"nilai,omitempty"`

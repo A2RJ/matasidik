@@ -27,10 +27,10 @@
   let selectedName = $derived(labels.find((label) => label.kode === primaryCode)?.nama ?? '');
 </script>
 
-<div class="border-b-2 border-black p-4 last:border-b-0">
+<div class="border-b-app p-4 last:border-b-0">
   <div class="flex flex-wrap items-start justify-between gap-3">
     <div class="flex items-start gap-3">
-      <span class="border-2 border-black bg-primary px-2 py-0.5 font-mono text-xs font-bold shadow-nbsm">R{row.row_no}</span>
+      <span class="rounded border-app bg-primary px-2 py-0.5 font-mono text-xs font-bold shadow-nbsm">R{row.row_no}</span>
       <div>
         <div class="font-semibold">{row.indikator_nama ?? row.kode_indikator_raw ?? '—'}</div>
         <div class="mt-1 flex flex-wrap gap-1">
@@ -52,7 +52,7 @@
   </div>
 
   {#if row.error_message}
-    <div class="mt-2 border-2 border-black px-2 py-1 font-mono text-[10px] font-bold" class:bg-warning={row.classification_status === 'MATCHED'} class:bg-destructive={row.classification_status !== 'MATCHED'}>
+    <div class="mt-2 rounded border-app px-2 py-1 font-mono text-[10px] font-bold" class:bg-warning={row.classification_status === 'MATCHED'} class:bg-destructive={row.classification_status !== 'MATCHED'}>
       {row.error_message}
     </div>
   {/if}
@@ -67,7 +67,7 @@
     </div>
     <div class="hidden md:block">
       <div class="nb-label">Klasifikasi</div>
-      <div class="border-2 border-black bg-muted px-2 py-2 font-mono text-[10px]">
+      <div class="rounded border-app bg-muted px-2 py-2 font-mono text-[10px]">
         {row.kode_iku_raw ?? row.iku_kode ?? row.iku_nama ?? 'Belum ada IKU'}
       </div>
     </div>

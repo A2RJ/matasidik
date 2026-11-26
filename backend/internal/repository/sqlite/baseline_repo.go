@@ -20,7 +20,7 @@ const capaianSelect = `SELECT c.id, c.label_id, c.indikator_id, c.tahun, c.scope
 	LEFT JOIN users u ON u.id = c.updated_by`
 
 func (s *Store) ListCapaianTahunan(ctx context.Context, tahun int, scopeType, scopeID string) ([]domain.CapaianTahunan, error) {
-	var out []domain.CapaianTahunan
+	out := []domain.CapaianTahunan{}
 	err := s.db.SelectContext(ctx, &out, capaianSelect+`
 		WHERE c.tahun = ? AND c.scope_type = ? AND COALESCE(c.scope_id,'') = COALESCE(?,'')
 		ORDER BY COALESCE(l.kode, i.kode), c.created_at`, tahun, scopeType, scopeID)

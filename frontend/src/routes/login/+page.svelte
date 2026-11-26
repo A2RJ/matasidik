@@ -80,7 +80,7 @@
 
 <div class="min-h-screen bg-background lg:grid lg:grid-cols-2">
   <section
-    class="flex flex-col border-b-2 border-black bg-primary px-6 py-8 sm:px-8 lg:min-h-screen lg:border-b-0 lg:border-r-2 lg:px-10 lg:py-10"
+    class="app-brand-panel flex flex-col border-b-app px-6 py-8 sm:px-8 lg:min-h-screen lg:border-b-0 lg:border-r-[length:var(--app-border-width)] lg:border-r-[color:var(--app-border)] lg:px-10 lg:py-10"
   >
     <div class="mx-auto flex w-full max-w-xl flex-1 flex-col">
       <div class="my-auto">
@@ -88,7 +88,7 @@
           <div class="font-mono text-[10px] font-bold uppercase tracking-[0.18em]">
             Kabupaten Sumbawa Barat
           </div>
-          <h1 class="mt-3 text-5xl font-bold leading-none sm:text-6xl">MATA SIDIK</h1>
+          <h1 class="app-display mt-3 text-5xl font-bold leading-none sm:text-6xl">MATA SIDIK</h1>
           <p class="mt-4 max-w-md text-sm font-medium leading-relaxed">
             Manajemen Data dan Sistem Informasi Dinas Kesehatan. Satu tempat untuk mengunggah,
             memeriksa, dan membaca capaian SPM tanpa berpindah aplikasi.
@@ -96,7 +96,7 @@
         </div>
 
         <div class="mt-8">
-          <div class="border-b-2 border-black pb-2">
+          <div class="border-b-app pb-2">
             <div class="nb-kicker">Fungsi aplikasi</div>
             <h2 class="mt-1 text-2xl leading-tight">Empat pekerjaan utama, satu alur</h2>
           </div>
@@ -104,9 +104,9 @@
           <div class="mt-3 grid gap-3 sm:grid-cols-2">
             {#each functions as item (item.title)}
               {@const Icon = item.icon}
-              <div class="border-2 border-black bg-card p-3 shadow-nbsm">
+              <div class="rounded border-app bg-card p-3 shadow-nbsm">
                 <div class="flex items-center gap-2">
-                  <span class="flex h-8 w-8 shrink-0 items-center justify-center border-2 border-black bg-secondary">
+                  <span class="flex h-8 w-8 shrink-0 items-center justify-center rounded border-app bg-secondary">
                     <Icon size={16} />
                   </span>
                   <h3 class="font-mono text-[11px] font-bold uppercase leading-tight">{item.title}</h3>
@@ -117,12 +117,12 @@
           </div>
         </div>
 
-        <div class="mt-6 border-2 border-black bg-card p-4 shadow-nbsm">
+        <div class="mt-6 rounded border-app bg-card p-4 shadow-nbsm">
           <div class="nb-kicker">Alur aplikasi</div>
           <div class="mt-2 flex flex-nowrap items-center gap-0.5 overflow-x-auto whitespace-nowrap font-mono text-[8.5px] font-bold uppercase sm:gap-1 sm:text-[10px]">
             {#each steps as step, i (step.no)}
               <span
-                class="border-2 border-black px-1 py-1 sm:px-1.5"
+                class="rounded border-app px-1 py-1 sm:px-1.5"
                 class:bg-primary={step.final}
                 class:bg-card={!step.final}
               >
@@ -141,12 +141,12 @@
   >
     <div class="mx-auto w-full max-w-xl">
       {#if passwordChanged}
-        <div class="mb-3 border-2 border-black bg-success p-3 font-mono text-[10px] font-bold" role="status">
+        <div class="mb-3 rounded border-app bg-success p-3 font-mono text-[10px] font-bold" role="status">
           Password diperbarui. Silakan masuk dengan password baru.
         </div>
       {/if}
-      <form class="border-2 border-black bg-card p-4 shadow-nblg sm:p-5" onsubmit={submit}>
-        <div class="mb-3 flex items-center gap-2 border-b-2 border-black pb-2">
+      <form class="nb-card p-4 shadow-nblg sm:p-5" onsubmit={submit}>
+        <div class="mb-3 flex items-center gap-2 border-b-app pb-2">
           <ShieldCheck size={18} />
           <h2 class="font-mono text-sm font-bold uppercase tracking-[0.08em]">Masuk ke ruang kerja</h2>
         </div>
@@ -177,7 +177,7 @@
               />
               <button
                 type="button"
-                class="absolute right-1.5 top-1/2 flex h-8 w-9 -translate-y-1/2 items-center justify-center border-2 border-black bg-card"
+                class="absolute right-1.5 top-1/2 flex h-8 w-9 -translate-y-1/2 items-center justify-center rounded border-app bg-card"
                 onclick={() => (showPassword = !showPassword)}
                 aria-label={showPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                 aria-pressed={showPassword}
@@ -188,7 +188,7 @@
             </div>
           </div>
           {#if error}
-            <div role="alert" class="border-2 border-black bg-destructive p-2 font-mono text-[10px] font-bold">
+            <div role="alert" class="rounded border-app bg-destructive p-2 font-mono text-[10px] font-bold">
               {error}
             </div>
           {/if}
@@ -196,7 +196,7 @@
             {#if busy}Memeriksa…{:else}<LogIn size={16} /> Masuk{/if}
           </Button>
         </div>
-        <details class="mt-4 border-2 border-black bg-muted p-2 font-mono text-[10px]">
+        <details class="mt-4 rounded border-app bg-muted p-2 font-mono text-[10px]">
           <summary class="cursor-pointer font-bold uppercase">Akun awal</summary>
           <div class="mt-2 space-y-1">
             <div><b>admin</b> · pengelola aplikasi</div>
@@ -212,7 +212,7 @@
 
       <a
         href="/user-guide"
-        class="mt-3 flex items-center justify-between gap-3 border-2 border-black bg-success px-4 py-3 font-mono text-xs font-bold uppercase shadow-nb transition-transform hover:-translate-y-0.5"
+        class="mt-3 flex items-center justify-between gap-3 rounded border-app bg-success px-4 py-3 font-mono text-xs font-bold uppercase shadow-nb transition-transform hover:-translate-y-0.5"
       >
         <span class="flex items-center gap-2"><BookOpen size={16} /> Panduan penggunaan</span>
         <span class="flex items-center gap-2">Tata cara per peran <ArrowRight size={14} /></span>
@@ -221,7 +221,7 @@
         Panduan dapat dibaca tanpa login.
       </p>
 
-      <div class="mt-4 border-2 border-black bg-secondary p-4 shadow-nbsm">
+      <div class="mt-4 rounded border-app bg-secondary p-4 shadow-nbsm">
         <div class="font-mono text-[10px] font-bold uppercase tracking-[0.12em]">Ruang kerja</div>
         <p class="mt-1 text-lg font-bold leading-tight">Kerja data yang rapi, keputusan yang tenang.</p>
       </div>
